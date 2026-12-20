@@ -1,0 +1,5 @@
+code,name,parent_code,notes
+20700,Continuous Loan,,"A. e.g. Cash Credit, Overdraft (BRPD Circular No. 15, 27 November 2024)"
+20800,Demand Loan,,"B. e.g. Post Import Financing, Payment against Document, Foreign/Inland Bill Purchased; default for bills purchased and discounted"
+21999,Fixed Term Loan,,C. Repayable within a specific period under a repayment schedule
+22999,Short-Term Agricultural credit,,"D. As listed under the Agricultural and Rural Credit Policy and Program (ACD, Bangladesh Bank)"
