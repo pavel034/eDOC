@@ -9,3 +9,6 @@ uploads/
 coverage/
 .DS_Store
 apps/api/data/
+
+# Database and document backups made by deploy/backup.sh
+backups/
