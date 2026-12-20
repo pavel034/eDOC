@@ -6,8 +6,10 @@ Built in-house for SBAC Bank PLC and kept configurable so another bank can run i
 
 Built so far, following the [first-version plan](https://claude.ai/artifact/DiRQJ96uHvY11TSNZ8MESY):
 **milestone 1 (Foundation)**: sign-in, users, groups and rights, audit log, setup lists, migrations and Docker;
-**milestone 2 (Customers)**: the customer record with all its tabs, core banking lookup and maker/checker.
-Credit, documentation and SSC, vault, reminders and reports follow in milestones 3 to 5.
+**milestone 2 (Customers)**: the customer record with all its tabs, core banking lookup and maker/checker;
+**milestones 3 to 5**: credit, documentation and SSC, vault, reminders, dashboard and reports;
+**milestone 6 (UAT and go-live)**: demo data, the configurable core banking connection, Excel data migration,
+backups, and the Production and DR install guide.
 
 ## What is in milestone 1
 
@@ -60,13 +62,22 @@ Credit, documentation and SSC, vault, reminders and reports follow in milestones
 - **Reports**: Customer Documentation Status, Pending Document, Deferral, Document Inadequacy, Total Expiry, Insurance, SSC, Security Value, Safe-in and Safe-out, User Log, each with filters and Excel and PDF export.
 - Rights: `vault.view`, `vault.request`, `vault.maker`, `vault.checker`, `reports.view`, `reminders.view`, `reminders.run`.
 
+## What is in milestone 6
+
+- **Demo data** for Test/UAT: `npm run demo -w apps/api` (or `node dist/db/cli.js demo --allow-production` in Docker) adds 3 branches, one user per role (password `Demo#2026`), 10 customers, 8 sanctions, 7 checklists, 3 SSCs and 3 vault files, entered through the API so every rule applies, with dates relative to today. Runs once per database; refuses `NODE_ENV=production` without `--allow-production`. Users, scenarios and a UAT test script: [docs/uat.md](docs/uat.md).
+- **Core banking over HTTP**: `CBS_ADAPTER=http` calls the bank's REST API with bearer, basic or API-key authentication, timeout and the bank's CA, and reads the answer through a JSON field-mapping file, so SBAC's API (or another bank's) needs settings, not code: [docs/cbs-integration.md](docs/cbs-integration.md).
+- **Data migration from Excel**: `cli import-template` writes the workbook; `cli import <file> --maker <user> --checker <user>` checks every row and lists problems by sheet and row without writing; `--commit` loads customers, people, sanctions, facilities, securities and checklist lines through maker and checker. Re-runnable: customers already in eDoc are skipped. [docs/data-migration.md](docs/data-migration.md).
+- **Production and DR**: `deploy/backup.sh` (and `backup.ps1` for Windows) dumps the database and the documents volume with checksums, keeps 30 days and can copy to the DR site; `deploy/restore.sh` restores them. [docs/install.md](docs/install.md) covers sizing, first install, HTTPS, upgrades, backups and switching to DR.
+
 ## Layout
 
 ```
 apps/api     NestJS API (TypeScript), Knex migrations, tests
 apps/web     React + Vite + Ant Design web app
 seeds/banks  One JSON file per bank: settings, branches, groups, setup lists
-docs/        Notes for installers and developers
+docs/        Install, DR, CBS, data migration and UAT guides
+deploy/      Backup and restore scripts
+config/cbs/  Core banking field mappings
 ```
 
 ## Run it locally
@@ -101,6 +112,7 @@ docker compose up -d --build
 
 The web app listens on `WEB_PORT` (8080). Migrations run on every API start; the bank seed runs when
 `RUN_SEED=true` and never overwrites existing rows. Use the same images for Test/UAT, Production and DR.
+The full guide, with backups and DR, is [docs/install.md](docs/install.md).
 
 ## Another bank
 
@@ -110,5 +122,5 @@ set `BANK_SEED`, and point `LDAP_*` and `SMTP_*` at that bank's servers.
 ## Open questions carried from the plan
 
 - Who is "DM" in the edit-request flow? A placeholder group `DM` exists until SBAC confirms.
-- CBS API spec for the customer lookup (milestone 2 uses a mock adapter until then).
+- SBAC's CBS customer enquiry API (address, authentication, sample answers): with it, the HTTP adapter needs only a mapping file. See docs/cbs-integration.md.
 - Which fields each security type needs; columns of the 10 core reports; where scanned files are stored.

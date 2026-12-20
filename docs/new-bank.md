@@ -29,5 +29,5 @@ docker compose up -d --build
 Seeded records arrive verified, so the bank can start at once. Everything changed after that goes
 through maker/checker.
 
-Integrations each sit behind an adapter (core banking arrives in milestone 2), so a bank with a
-different core banking system needs a new adapter, not new screens.
+Integrations each sit behind an adapter. A bank whose core banking has a REST API needs only `CBS_*`
+settings and a mapping file ([cbs-integration.md](cbs-integration.md)); any other core banking needs a new adapter, not new screens.

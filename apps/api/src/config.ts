@@ -29,6 +29,20 @@ export const config = {
   appUrl: str('APP_URL', 'http://localhost:5173'),
   /** Core banking adapter: "mock" until the bank's own adapter exists. */
   cbsAdapter: str('CBS_ADAPTER', 'mock'),
+  /** Settings for CBS_ADAPTER=http, the generic REST adapter. See docs/cbs-integration.md. */
+  cbs: {
+    baseUrl: str('CBS_BASE_URL', ''),
+    customerPath: str('CBS_CUSTOMER_PATH', '/customers/{cbsId}'),
+    auth: str('CBS_AUTH', 'none') as 'none' | 'bearer' | 'basic' | 'header',
+    token: str('CBS_TOKEN', ''),
+    username: str('CBS_USERNAME', ''),
+    password: str('CBS_PASSWORD', ''),
+    authHeader: str('CBS_AUTH_HEADER', 'x-api-key'),
+    timeoutMs: int('CBS_TIMEOUT_MS', 8000),
+    rejectUnauthorized: str('CBS_TLS_REJECT_UNAUTHORIZED', 'true') === 'true',
+    caFile: str('CBS_CA_FILE', ''),
+    mappingFile: str('CBS_MAPPING_FILE', ''),
+  },
   /** Where uploaded documents are stored. Mount a volume or network share here in production. */
   uploadDir: str('UPLOAD_DIR', './data/uploads'),
   /** The bank's time zone: decides what "today" is for expiry lists and when reminders run. */

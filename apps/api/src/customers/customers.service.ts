@@ -99,14 +99,13 @@ export class CustomersService {
   }
 
   private async loadAggregate(trx: Knex | Knex.Transaction, id: number, row: Record<string, unknown>): Promise<CustomerAggregate> {
-    const [branches, people, guarantors, codes, ratings, cib] = await Promise.all([
-      trx('customer_branch').where({ customer_id: id }).orderBy('branch_id').pluck('branch_id'),
-      trx('customer_person').where({ customer_id: id }).orderBy(['sort_order', 'id']),
-      trx('guarantor').where({ customer_id: id }).orderBy(['sort_order', 'id']),
-      trx('customer_code').where({ customer_id: id }).orderBy('code_type_id').select('code_type_id', 'code_value_id'),
-      trx('customer_rating').where({ customer_id: id }).orderBy([{ column: 'rated_on', order: 'desc' }, 'id']),
-      trx('cib_report').where({ customer_id: id }).orderBy([{ column: 'report_date', order: 'desc' }, 'id']),
-    ]);
+    // One query at a time: `trx` may be a transaction, and a transaction's connection runs queries one by one.
+    const branches = await trx('customer_branch').where({ customer_id: id }).orderBy('branch_id').pluck('branch_id');
+    const people = await trx('customer_person').where({ customer_id: id }).orderBy(['sort_order', 'id']);
+    const guarantors = await trx('guarantor').where({ customer_id: id }).orderBy(['sort_order', 'id']);
+    const codes = await trx('customer_code').where({ customer_id: id }).orderBy('code_type_id').select('code_type_id', 'code_value_id');
+    const ratings = await trx('customer_rating').where({ customer_id: id }).orderBy([{ column: 'rated_on', order: 'desc' }, 'id']);
+    const cib = await trx('cib_report').where({ customer_id: id }).orderBy([{ column: 'report_date', order: 'desc' }, 'id']);
     return {
       ...pick(row, PROFILE_FIELDS),
       branch_ids: branches,

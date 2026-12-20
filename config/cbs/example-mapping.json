@@ -1,0 +1,34 @@
+{
+  "root": "data",
+  "notFound": { "status": [404], "path": "responseCode", "equals": "NOT_FOUND" },
+  "fields": {
+    "cbs_id": "customerId",
+    "name": "customerName",
+    "customer_type": { "path": "customerType", "map": { "IND": "individual", "PROP": "proprietorship", "PART": "partnership", "CORP": "company" }, "default": "other" },
+    "branch_code": "homeBranch",
+    "address": "presentAddress",
+    "phone": "mobileNo",
+    "email": "email",
+    "tin": "etin",
+    "bin_vat": "bin",
+    "trade_license_no": "tradeLicense.number",
+    "trade_license_expiry": { "path": "tradeLicense.expiryDate", "date": "DD/MM/YYYY" },
+    "registration_no": "rjscNo",
+    "incorporation_date": { "path": "incorporationDate", "date": "DD/MM/YYYY" },
+    "business_nature": "businessType"
+  },
+  "people": {
+    "path": "relatedParties",
+    "fields": {
+      "role": { "path": "relation", "map": { "PROPRIETOR": "proprietor", "DIRECTOR": "director", "PARTNER": "partner", "OWNER": "owner" }, "default": "signatory" },
+      "name": "name",
+      "nid": "nationalId",
+      "date_of_birth": { "path": "dob", "date": "DD/MM/YYYY" },
+      "father_name": "fatherName",
+      "mother_name": "motherName",
+      "designation": "designation",
+      "share_percent": "sharePercent",
+      "phone": "mobileNo"
+    }
+  }
+}
