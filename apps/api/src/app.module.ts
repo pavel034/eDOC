@@ -35,16 +35,18 @@ import { ExpiryService } from './monitoring/expiry.service';
 import { DashboardService } from './monitoring/dashboard.service';
 import { ReportsService } from './monitoring/reports.service';
 import { RemindersService } from './monitoring/reminders.service';
+import { SystemController } from './system/system.controller';
+import { SystemService } from './system/system.service';
 
 @Module({
   imports: [DbModule, JwtModule.register({ secret: config.jwtSecret })],
   controllers: [
     HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController, CustomersController, SanctionsController,
-    DocumentationController, SscController, VaultController, MonitoringController,
+    DocumentationController, SscController, VaultController, MonitoringController, SystemController,
   ],
   providers: [
     AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, SanctionsService, DocumentationService, SscService, VaultService,
-    ExpiryService, DashboardService, ReportsService, RemindersService, cbsProvider,
+    ExpiryService, DashboardService, ReportsService, RemindersService, SystemService, cbsProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })

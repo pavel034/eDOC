@@ -43,6 +43,7 @@ const fixed: PermissionDef[] = [
   { code: 'settings.view', menu: 'Settings', action: 'view', description: 'See system settings' },
   { code: 'settings.edit', menu: 'Settings', action: 'edit', description: 'Change system settings' },
   { code: 'audit.view', menu: 'Audit log', action: 'view', description: 'See the audit log' },
+  { code: 'system.check', menu: 'System check', action: 'view', description: 'See go-live readiness and test email, AD and core banking' },
 ];
 
 const setup: PermissionDef[] = SETUP_LISTS.flatMap((l) => [

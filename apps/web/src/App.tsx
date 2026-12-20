@@ -1,3 +1,4 @@
+import { SystemCheckPage } from './pages/SystemCheck';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Spin } from 'antd';
 import { useAuth } from './auth';
@@ -63,6 +64,7 @@ export function App() {
         <Route path="groups" element={<Guard permission="groups.view"><GroupsPage /></Guard>} />
         <Route path="setup/:list" element={<SetupListPage />} />
         <Route path="settings" element={<Guard permission="settings.view"><SettingsPage /></Guard>} />
+        <Route path="system" element={<Guard permission="system.check"><SystemCheckPage /></Guard>} />
         <Route path="audit" element={<Guard permission="audit.view"><AuditPage /></Guard>} />
         <Route path="account/password" element={<ChangePasswordPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

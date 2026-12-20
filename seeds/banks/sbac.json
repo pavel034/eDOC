@@ -68,6 +68,7 @@
         "groups.*",
         "settings.*",
         "audit.view",
+        "system.check",
         "setup.*.view",
         "setup.*.maker",
         "customers.view",

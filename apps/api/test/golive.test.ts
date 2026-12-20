@@ -77,6 +77,30 @@ describe('go-live tools: demo data, Excel migration, CBS over HTTP', () => {
     assert.match(again.customers[0].skip ?? '', /already in eDoc/);
   });
 
+  it('reports go-live readiness and tests the integrations, for the administrator only', async () => {
+    const admin = await login(env, 'demo.cad.checker', DEMO_PASSWORD);
+    assert.equal((await env.http().get('/api/system/status').set(auth(admin))).status, 403);
+    await env.knex('app_user').insert({ username: 'sys', full_name: 'sys', email: 'sys@example.com', password_hash: (await env.knex('app_user').where({ username: 'demo.cad.checker' }).first()).password_hash, must_change_password: false, password_changed_at: env.knex.fn.now() });
+    const sysId = (await env.knex('app_user').where({ username: 'sys' }).first()).id;
+    await env.knex('user_group_member').insert({ user_id: sysId, group_id: (await env.knex('user_group').where({ code: 'SYSADMIN' }).first()).id });
+    const t = await login(env, 'sys', DEMO_PASSWORD);
+    const st = (await env.http().get('/api/system/status').set(auth(t))).body;
+    const level = (k: string) => st.checks.find((c: { key: string }) => c.key === k)?.level;
+    assert.equal(st.ready, true, JSON.stringify(st.checks));
+    assert.equal(level('database'), 'ok');
+    assert.equal(level('uploads'), 'ok');
+    assert.equal(level('demo'), 'info', 'demo data is flagged');
+    assert.equal(level('cbs'), 'info', 'mock adapter outside production');
+    const mail = (await env.http().post('/api/system/test-email').set(auth(t)).send({ to: 'me@bank.test' })).body;
+    assert.equal(mail.status, 'logged');
+    const cbs = (await env.http().post('/api/system/test-cbs').set(auth(t)).send({ cbs_id: '1001000001' })).body;
+    assert.equal(cbs.found, true);
+    assert.equal(cbs.name, 'Rupali Agro Processing Ltd.');
+    assert.equal((await env.http().post('/api/system/test-ad').set(auth(t)).send({ username: 'x', password: 'y' })).status, 400, 'AD not set up');
+    const actions = await env.knex('audit_log').where({ entity: 'system' }).pluck('action');
+    assert.deepEqual(actions.sort(), ['test_cbs', 'test_email']);
+  });
+
   it('maps a CBS response with a mapping file', () => {
     assert.equal(normaliseDate('30/06/2027'), '2027-06-30');
     assert.equal(normaliseDate('2027-06-30T00:00:00Z'), '2027-06-30');

@@ -1,5 +1,5 @@
 import { Layout, Menu, Dropdown, Typography, Space, Avatar } from 'antd';
-import { AuditOutlined, DashboardOutlined, SettingOutlined, TeamOutlined, UserOutlined, AppstoreOutlined, BankOutlined, BarChartOutlined, LockOutlined, BellOutlined, EditOutlined, FileDoneOutlined, IdcardOutlined, LogoutOutlined, KeyOutlined } from '@ant-design/icons';
+import { AuditOutlined, DashboardOutlined, SettingOutlined, TeamOutlined, UserOutlined, AppstoreOutlined, BankOutlined, BarChartOutlined, LockOutlined, BellOutlined, EditOutlined, FileDoneOutlined, IdcardOutlined, LogoutOutlined, KeyOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import type { ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +21,7 @@ export function AppLayout() {
     can('settings.view') && { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
     can('audit.view') && { key: '/audit', icon: <AuditOutlined />, label: 'Audit log' },
     can('reminders.view') && { key: '/reminders', icon: <BellOutlined />, label: 'Reminders' },
+    can('system.check') && { key: '/system', icon: <SafetyCertificateOutlined />, label: 'System check' },
   ].filter(Boolean) as Array<{ key: string; icon: ReactNode; label: string }>;
 
   const items = [
