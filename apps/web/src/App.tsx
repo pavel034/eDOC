@@ -13,6 +13,8 @@ import { SettingsPage } from './pages/Settings';
 import { AuditPage } from './pages/Audit';
 import { CustomersPage } from './pages/Customers';
 import { CustomerDetailPage } from './pages/CustomerDetail';
+import { SanctionsPage } from './pages/Sanctions';
+import { SanctionDetailPage } from './pages/SanctionDetail';
 import type { ReactNode } from 'react';
 
 function Guard({ permission, children }: { permission?: string; children: ReactNode }) {
@@ -43,6 +45,8 @@ export function App() {
         <Route index element={<DashboardPage />} />
         <Route path="customers" element={<Guard permission="customers.view"><CustomersPage /></Guard>} />
         <Route path="customers/:id" element={<Guard permission="customers.view"><CustomerDetailPage key={location.pathname} /></Guard>} />
+        <Route path="sanctions" element={<Guard permission="sanctions.view"><SanctionsPage /></Guard>} />
+        <Route path="sanctions/:id" element={<Guard permission="sanctions.view"><SanctionDetailPage key={location.pathname + location.search} /></Guard>} />
         <Route path="users" element={<Guard permission="users.view"><UsersPage /></Guard>} />
         <Route path="groups" element={<Guard permission="groups.view"><GroupsPage /></Guard>} />
         <Route path="setup/:list" element={<SetupListPage />} />

@@ -9,6 +9,8 @@ import { api, type Customer, type CustomerAggregate, type SetupRecord } from '..
 import { useAuth } from '../auth';
 import { CustomerStatusTag } from '../components/CustomerStatusTag';
 import { CUSTOMER_TYPE_LABEL } from './Customers';
+import { SanctionsTable } from './Sanctions';
+import type { SanctionRow } from '../api';
 
 const PERSON_ROLES = ['proprietor', 'owner', 'director', 'partner', 'signatory', 'nominee'];
 const CIB_CLASSES = [
@@ -92,6 +94,10 @@ export function CustomerDetailPage() {
   const { data: groups = [] } = useQuery({ queryKey: ['setup', 'customer-groups', 'live'], queryFn: () => api<SetupRecord[]>('/setup/customer-groups?live=true') });
   const { data: rms = [] } = useQuery({ queryKey: ['rm-options'], queryFn: () => api<Array<{ id: number; full_name: string; username: string }>>('/customers/rm-options') });
 
+  const { data: sanctions } = useQuery({
+    queryKey: ['sanctions', 'customer', id], enabled: !!id && can('sanctions.view'),
+    queryFn: () => api<{ rows: SanctionRow[] }>(`/sanctions?customerId=${id}&pageSize=200`),
+  });
   const customerCodeTypes = codeTypes.filter((t) => t.applies_to === 'customer');
   const hasPending = !!customer?.pending;
   const shown: CustomerAggregate | undefined = customer ? (hasPending && showing === 'pending' ? customer.pending! : customer.live) : undefined;
@@ -421,7 +427,17 @@ export function CustomerDetailPage() {
               </Form.List>
             ),
           },
-          { key: 'sanctions', label: 'Sanctions', disabled: true, children: null },
+          {
+            key: 'sanctions', label: `Sanctions${sanctions?.rows.length ? ` (${sanctions.rows.length})` : ''}`, disabled: isNew || !can('sanctions.view'),
+            children: (
+              <>
+                {can('sanctions.maker') && !editing && (
+                  <Button type="primary" icon={<PlusOutlined />} disabled={false} style={{ marginBottom: 12 }} onClick={() => navigate(`/sanctions/new?customer=${id}`)}>New sanction</Button>
+                )}
+                <SanctionsTable rows={sanctions?.rows ?? []} showCustomer={false} />
+              </>
+            ),
+          },
           { key: 'documents', label: 'Documents', disabled: true, children: null },
         ]} />
       </Form>

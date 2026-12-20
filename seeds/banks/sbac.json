@@ -27,7 +27,8 @@
     "security.session_minutes": 480,
     "security.reset_link_minutes": 60,
     "auth.ad_enabled": false,
-    "customer.number_prefix": "CUS"
+    "customer.number_prefix": "CUS",
+    "sanction.number_prefix": "SAN"
   },
   "branches": [
     {
@@ -51,7 +52,8 @@
         "audit.view",
         "setup.*.view",
         "setup.*.maker",
-        "customers.view"
+        "customers.view",
+        "sanctions.view"
       ]
     },
     {
@@ -65,7 +67,9 @@
         "setup.*.maker",
         "customers.view",
         "customers.maker",
-        "customers.cbs_lookup"
+        "customers.cbs_lookup",
+        "sanctions.view",
+        "sanctions.maker"
       ]
     },
     {
@@ -79,7 +83,9 @@
         "setup.*.checker",
         "audit.view",
         "customers.view",
-        "customers.checker"
+        "customers.checker",
+        "sanctions.view",
+        "sanctions.checker"
       ]
     },
     {
@@ -92,7 +98,9 @@
         "setup.*.view",
         "customers.view",
         "customers.maker",
-        "customers.cbs_lookup"
+        "customers.cbs_lookup",
+        "sanctions.view",
+        "sanctions.maker"
       ]
     },
     {
@@ -104,7 +112,9 @@
         "dashboard.view",
         "setup.*.view",
         "customers.view",
-        "customers.checker"
+        "customers.checker",
+        "sanctions.view",
+        "sanctions.checker"
       ]
     },
     {
@@ -115,7 +125,8 @@
       "permissions": [
         "dashboard.view",
         "setup.*.view",
-        "customers.view"
+        "customers.view",
+        "sanctions.view"
       ]
     },
     {
@@ -130,7 +141,8 @@
         "settings.view",
         "audit.view",
         "setup.*.view",
-        "customers.view"
+        "customers.view",
+        "sanctions.view"
       ]
     }
   ],
@@ -225,6 +237,106 @@
         "code": "OTHER",
         "name": "Other security",
         "category": "other"
+      }
+    ],
+    "facility-types": [
+      {
+        "code": "CC_HYP",
+        "name": "Cash Credit (Hypothecation)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "OD",
+        "name": "Overdraft",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "SOD",
+        "name": "Secured Overdraft (against FDR / deposits)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "TL",
+        "name": "Term Loan",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "LTR",
+        "name": "Loan against Trust Receipt",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "MURABAHA",
+        "name": "Murabaha",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "BAI_MUAJJAL",
+        "name": "Bai-Muajjal",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "HPSM",
+        "name": "Hire Purchase under Shirkatul Melk (HPSM)",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "MTR",
+        "name": "Murabaha Trust Receipt (MTR)",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "LC",
+        "name": "Letter of Credit",
+        "category": "non_funded",
+        "banking_mode": "both"
+      },
+      {
+        "code": "BG",
+        "name": "Bank Guarantee",
+        "category": "non_funded",
+        "banking_mode": "both"
+      }
+    ],
+    "covenant-types": [
+      {
+        "code": "AUDITED_FS",
+        "name": "Submit audited financial statements",
+        "default_frequency": "yearly"
+      },
+      {
+        "code": "STOCK_REPORT",
+        "name": "Submit stock report",
+        "default_frequency": "monthly"
+      },
+      {
+        "code": "INSURANCE_RENEWAL",
+        "name": "Renew insurance of hypothecated stock / mortgaged property",
+        "default_frequency": "yearly"
+      },
+      {
+        "code": "ROUTE_SALES",
+        "name": "Route sales proceeds through the account",
+        "default_frequency": "monthly"
+      },
+      {
+        "code": "NO_OTHER_BORROWING",
+        "name": "No borrowing from other banks without consent",
+        "default_frequency": "one_time"
+      },
+      {
+        "code": "CURRENT_RATIO",
+        "name": "Maintain minimum current ratio",
+        "default_frequency": "quarterly"
       }
     ],
     "document-titles": [

@@ -84,6 +84,23 @@ export const SETUP_LISTS: SetupListSpec[] = [
     ],
   },
   {
+    key: 'facility-types', table: 'facility_type', label: 'Facility types', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'category', label: 'Category', type: 'enum', options: ['funded', 'non_funded'], required: true },
+      { name: 'banking_mode', label: 'Banking', type: 'enum', options: ['conventional', 'islamic', 'both'], required: true },
+    ],
+  },
+  {
+    key: 'covenant-types', table: 'covenant_type', label: 'Covenant types', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 300 },
+      { name: 'default_frequency', label: 'Usual frequency', type: 'enum', options: ['one_time', 'monthly', 'quarterly', 'half_yearly', 'yearly'], required: true },
+    ],
+  },
+  {
     key: 'document-titles', table: 'document_title', label: 'Document titles', unique: ['code'],
     fields: [
       { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },

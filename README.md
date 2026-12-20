@@ -34,6 +34,15 @@ Credit, documentation and SSC, vault, reminders and reports follow in milestones
 | Duplicates | Same CBS ID is refused; same TIN, trade license or owner NID is flagged while typing. |
 | Dashboard | Customers waiting for a checker and customers not verified yet. |
 
+## What is in milestone 3
+
+- Sanctions for a customer: approval reference, date and authority, sanction letter, expiry, currency and the checklist template to use later.
+- Facilities and limits, with inner limits inside a main facility (one level). Facility types come from a setup list and are filtered by the customer's banking mode (conventional or Islamic). Guarantors are attached per facility.
+- Securities with charge type, values and valuation, each linked to the facilities it backs. Covenants with frequency and first due date, for the whole sanction or one facility.
+- Maker/checker like customers: a verified sanction is locked and a change is held until a different user verifies it. A sanction can only be verified once its customer is verified.
+- Activation: needs the real CBS customer ID and the CBS account of each main facility; a checker verifies it and the sanction becomes active. Closing works the same way.
+- New setup lists: facility types (11 seeded for SBAC) and covenant types (6). Rights: `sanctions.view`, `sanctions.maker`, `sanctions.checker`.
+
 ## Layout
 
 ```

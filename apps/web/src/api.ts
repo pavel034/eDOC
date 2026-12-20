@@ -151,3 +151,68 @@ export interface CustomerRow {
   updated_by: number | null;
   submitted_by: number | null;
 }
+
+export interface SanctionAggregate {
+  customer_id: number;
+  approval_ref: string | null;
+  approval_date: string | null;
+  approving_authority: string | null;
+  proposal_type: string;
+  sanction_ref: string;
+  sanction_date: string;
+  expiry_date: string | null;
+  currency: string;
+  checklist_template_id: number | null;
+  remarks: string | null;
+  facilities: Array<Record<string, unknown> & { key: string; parent_key: string | null; limit_amount: number; facility_type_id: number; cbs_account_no?: string | null }>;
+  securities: Array<Record<string, unknown> & { key: string; facility_keys: string[] }>;
+  covenants: Array<Record<string, unknown> & { key: string }>;
+}
+
+export interface Sanction {
+  id: number;
+  sanction_no: string;
+  lifecycle: 'sanctioned' | 'active' | 'closed';
+  activation_date: string | null;
+  close_date: string | null;
+  close_reason: string | null;
+  status: CustomerStatus;
+  pending_action: 'create' | 'update' | 'activate' | 'close' | null;
+  reject_reason: string | null;
+  version: number;
+  updated_by: number | null;
+  submitted_by: number | null;
+  verified_at: string | null;
+  customer_no: string;
+  customer_name: string;
+  customer_cbs_id: string | null;
+  customer_verified_at: string | null;
+  banking_mode: string;
+  branch_name: string;
+  updated_by_name: string | null;
+  verified_by_name: string | null;
+  live: SanctionAggregate;
+  pending: (SanctionAggregate & Record<string, unknown>) | null;
+}
+
+export interface SanctionRow {
+  id: number;
+  sanction_no: string;
+  sanction_ref: string;
+  sanction_date: string;
+  expiry_date: string | null;
+  currency: string;
+  lifecycle: string;
+  status: CustomerStatus;
+  pending_action: string | null;
+  verified_at: string | null;
+  submitted_by: number | null;
+  customer_id: number;
+  customer_no: string;
+  customer_name: string;
+  branch_name: string;
+  total_limit: number;
+}
+
+export const money = (n: unknown, currency = 'BDT') =>
+  n === null || n === undefined || n === '' ? '' : `${currency} ${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
