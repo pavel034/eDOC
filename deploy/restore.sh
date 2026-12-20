@@ -22,6 +22,8 @@ docker compose -p "$PROJECT" stop api worker web || true
 docker compose -p "$PROJECT" exec -T db pg_restore -U "$USER" -d "$DB" --clean --if-exists --no-owner < "$DUMP"
 
 if [ -n "$UPLOADS" ]; then
+  # Let Compose create the uploads volume (if new), so `docker compose down -v` removes it again.
+  docker compose -p "$PROJECT" create api
   ABS="$(cd "$(dirname "$UPLOADS")" && pwd)"
   docker run --rm -v "${PROJECT}_uploads:/data" -v "$ABS:/backup:ro" alpine \
     sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$(basename "$UPLOADS") -C /data && chown -R 1000:1000 /data"

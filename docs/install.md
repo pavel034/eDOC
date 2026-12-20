@@ -86,11 +86,15 @@ Schedule it nightly, and copy the backups off the server:
 30 1 * * *  cd /opt/edoc && DR_TARGET=edoc@dr-server:/opt/edoc/backups ./deploy/backup.sh >> /var/log/edoc-backup.log 2>&1
 ```
 
-Restore drill (do one each quarter, on Test/UAT):
+Restore drill (do one each quarter). Restore into a separate copy so the live installation is untouched,
+compare row counts and open a few documents, then remove the copy:
 
 ```bash
-./deploy/restore.sh backups/edoc-db-<stamp>.dump backups/edoc-uploads-<stamp>.tgz
+WEB_PORT=8096 PROJECT=edoc-drill ./deploy/restore.sh backups/edoc-db-<stamp>.dump backups/edoc-uploads-<stamp>.tgz
+docker compose -p edoc-drill down -v
 ```
+
+On Windows: `$env:WEB_PORT=8096; deploy\restore.ps1 -Project edoc-drill -Dump ... -Uploads ...`, then the same `down -v`.
 
 ## 7. Disaster recovery
 

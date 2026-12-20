@@ -32,6 +32,8 @@ docker compose -p $Project exec -T db pg_restore -U $user -d $db --clean --if-ex
 docker compose -p $Project exec -T db rm -f /tmp/restore.dump
 
 if ($Uploads) {
+  # Let Compose create the uploads volume (if new), so `docker compose down -v` removes it again.
+  docker compose -p $Project create api
   $up = Resolve-Path $Uploads
   $dir = Split-Path $up.Path; $leaf = Split-Path $up.Path -Leaf
   docker run --rm -v "${Project}_uploads:/data" -v "${dir}:/backup:ro" alpine sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$leaf -C /data && chown -R 1000:1000 /data"
