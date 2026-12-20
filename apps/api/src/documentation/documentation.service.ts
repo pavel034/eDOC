@@ -389,19 +389,68 @@ export class DocumentationService {
     return t;
   }
 
-  /** Builds checklist lines from a template. Lines may name a title by id or by code. */
-  private async linesFromTemplate(trx: Knex.Transaction, template: Row | null, facilityKeys: string[]): Promise<DocItemDto[]> {
-    if (!template) return [];
-    const lines = (Array.isArray(template.items) ? template.items : []) as Array<{ document_title_id?: number; title_code?: string; mandatory?: boolean }>;
+  /**
+   * Builds checklist lines from templates. Lines may name a title by id or by code.
+   * Each template comes with the facilities its lines cover; a title in several templates becomes one line covering all of them.
+   */
+  private async linesFromTemplates(trx: Knex.Transaction, parts: Array<{ template: Row; facilityKeys: string[] }>): Promise<DocItemDto[]> {
     const out: DocItemDto[] = [];
-    for (const [i, l] of lines.entries()) {
-      const title = l.document_title_id
-        ? await trx('document_title').where({ id: l.document_title_id }).whereNotNull('verified_at').where('is_active', true).first()
-        : await trx('document_title').where({ code: l.title_code }).whereNotNull('verified_at').where('is_active', true).first();
-      if (!title || out.some((o) => o.document_title_id === title.id)) continue;
-      out.push({ key: `d${i + 1}`, document_title_id: title.id, mandatory: l.mandatory ?? true, facility_keys: facilityKeys, status: 'pending' });
+    for (const { template, facilityKeys } of parts) {
+      if (!facilityKeys.length) continue;
+      const lines = (Array.isArray(template.items) ? template.items : []) as Array<{ document_title_id?: number; title_code?: string; mandatory?: boolean }>;
+      for (const l of lines) {
+        const title = l.document_title_id
+          ? await trx('document_title').where({ id: l.document_title_id }).whereNotNull('verified_at').where('is_active', true).first()
+          : await trx('document_title').where({ code: l.title_code }).whereNotNull('verified_at').where('is_active', true).first();
+        if (!title) continue;
+        const same = out.find((o) => o.document_title_id === title.id);
+        if (same) {
+          same.facility_keys = [...new Set([...same.facility_keys, ...facilityKeys])];
+          same.mandatory = same.mandatory || (l.mandatory ?? true);
+          continue;
+        }
+        out.push({ key: `d${out.length + 1}`, document_title_id: title.id, mandatory: l.mandatory ?? true, facility_keys: [...facilityKeys], status: 'pending' });
+      }
     }
     return out;
+  }
+
+  /**
+   * The templates for a new checklist: the one picked on the sanction (all facilities), then, unless switched off in
+   * Settings (checklist.auto_templates), every template that applies by itself: always, to the customer's type,
+   * to a facility type (those facilities) or to a security type (the facilities that security covers).
+   */
+  private async templatesFor(trx: Knex.Transaction, sanctionId: number, customerId: number, picked: Row | null) {
+    const facilities = await trx('facility as f').join('facility_type as t', 't.id', 'f.facility_type_id')
+      .where('f.sanction_id', sanctionId).orderBy(['f.sort_order', 'f.id']).select('f.key', 'f.parent_facility_id', 't.code');
+    const all = facilities.map((f) => f.key as string);
+    const main = facilities.filter((f) => !f.parent_facility_id).map((f) => f.key as string);
+    const parts: Array<{ template: Row; facilityKeys: string[] }> = [];
+    if (picked) parts.push({ template: picked, facilityKeys: all });
+    const auto = await trx('setting').where({ key: 'checklist.auto_templates' }).first();
+    if (auto && auto.value === false) return parts;
+    const customer = await trx('customer').where({ id: customerId }).first('customer_type');
+    const securities = await trx('security as s').join('security_type as t', 't.id', 's.security_type_id').where('s.sanction_id', sanctionId).select('s.id', 't.code');
+    const links = securities.length
+      ? await trx('security_facility as sf').join('facility as f', 'f.id', 'sf.facility_id').whereIn('sf.security_id', securities.map((s) => s.id)).select('sf.security_id', 'f.key as facility_key')
+      : [];
+    const templates = await trx('checklist_template').whereNotNull('verified_at').where('is_active', true).whereNot('applies_to', 'manual').orderBy('code');
+    const order = ['always', 'customer_type', 'facility_type', 'security_type'];
+    templates.sort((a, b) => order.indexOf(a.applies_to) - order.indexOf(b.applies_to));
+    for (const t of templates) {
+      if (picked && t.id === picked.id) continue;
+      const codes = (Array.isArray(t.applies_codes) ? t.applies_codes : []) as string[];
+      let keys: string[] = [];
+      if (t.applies_to === 'always') keys = main;
+      else if (t.applies_to === 'customer_type') keys = codes.includes(customer?.customer_type) ? main : [];
+      else if (t.applies_to === 'facility_type') keys = facilities.filter((f) => codes.includes(f.code)).map((f) => f.key as string);
+      else if (t.applies_to === 'security_type') {
+        const ids = securities.filter((s) => codes.includes(s.code)).map((s) => s.id);
+        keys = [...new Set(links.filter((l) => ids.includes(l.security_id)).map((l) => l.facility_key as string))];
+      }
+      if (keys.length) parts.push({ template: t, facilityKeys: keys });
+    }
+    return parts;
   }
 
   async create(ctx: RequestContext, dto: CreateDocumentationDto) {
@@ -428,7 +477,7 @@ export class DocumentationService {
         templateId = srcAgg.checklist_template_id ?? templateId;
         carriedFrom = src.id;
       } else {
-        items = await this.linesFromTemplate(trx, await this.template(trx, templateId), facilityKeys);
+        items = await this.linesFromTemplates(trx, await this.templatesFor(trx, sanction.id, sanction.customer_id, await this.template(trx, templateId)));
       }
       const agg = await this.validate(trx, sanction.id, sanction.customer_id, { items }, templateId);
       const [row] = await trx('documentation')

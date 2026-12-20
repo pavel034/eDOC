@@ -46,3 +46,11 @@ Page numbers below are the numbers printed on the page. The PDF page number is i
 - **Not extracted:**
   - Code List-2, Type of Deposit Code (Chapter 3). It is for deposit accounts, not loans.
   - The SBS Appendix (PDF pages 149–170). It lists the subsidiary organisations under the corporations named in the sector list, and has no codes.
+
+## How eDoc uses these files
+
+- `build_sbac_lists.py` turns `crm-annexure-1-documents.csv` into SBAC's document titles (codes `ANX_…`, or the existing title where the document is the same, e.g. Demand Promissory Note = `DP_NOTE`), checklist templates `ANX_GENERAL`, `ANX_BORROWER_*`, `ANX_FACILITY_nn`, `ANX_SECURITY_nn`, `ANX_TAKEOVER`, the extra facility and security types the Annexure names, and the SBS code types, and writes them into `seeds/banks/sbac.json`. Run it again after a CSV changes.
+- The SBS code lists are loaded straight from these CSVs by the seed (`codeFiles` in `sbac.json`), with the heading path as the code's group.
+- Templates other than `ANX_TAKEOVER` add themselves to a new checklist: general documents always, borrower documents by customer type, facility documents for the facilities of that type, security documents for the facilities the security covers. Switch this off with the setting `checklist.auto_templates`.
+- Every Annexure document is marked mandatory, because the Annexure gives no marks; change any line in Setup > Checklist templates.
+- Existing installations get the new rows on their next start; rows that exist are never overwritten.

@@ -13,6 +13,8 @@ export interface FieldSpec {
   options?: string[]; // for enum
   ref?: string; // setup list key, for ref
   maxLength?: number;
+  /** Stored when the field is left empty. */
+  default?: unknown;
 }
 
 export interface SetupListSpec {
@@ -61,7 +63,10 @@ export const SETUP_LISTS: SetupListSpec[] = [
     fields: [
       { name: 'code_type_id', label: 'Code type', type: 'ref', ref: 'code-types', required: true },
       { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
-      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 500 },
+      { name: 'group_path', label: 'Group', type: 'string', maxLength: 500 },
+      { name: 'parent_code', label: 'Parent code', type: 'string', maxLength: 50 },
+      { name: 'notes', label: 'Notes', type: 'text' },
       { name: 'sort_order', label: 'Sort order', type: 'int' },
     ],
   },
@@ -108,6 +113,7 @@ export const SETUP_LISTS: SetupListSpec[] = [
       { name: 'category', label: 'Category', type: 'enum', options: ['general', 'charge', 'security', 'insurance', 'legal', 'customer', 'other'], required: true },
       { name: 'has_expiry', label: 'Has expiry date', type: 'boolean' },
       { name: 'allows_sub_items', label: 'Allows sub-items', type: 'boolean' },
+      { name: 'source_ref', label: 'Source (guideline reference)', type: 'string', maxLength: 100 },
     ],
   },
   {
@@ -116,6 +122,8 @@ export const SETUP_LISTS: SetupListSpec[] = [
       { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
       { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
       { name: 'description', label: 'Description', type: 'text' },
+      { name: 'applies_to', label: 'Added automatically for', type: 'enum', options: ['manual', 'always', 'customer_type', 'facility_type', 'security_type'], default: 'manual' },
+      { name: 'applies_codes', label: 'Customer / facility / security type codes', type: 'json', default: [] },
       { name: 'items', label: 'Lines', type: 'json' },
     ],
   },

@@ -45,7 +45,7 @@ describe('setup lists with maker/checker', () => {
   it('refuses verification by the maker even with both rights', async () => {
     await makeUser(env.knex, 'both', ['CAD_MAKER', 'CAD_CHECKER']);
     const both = await login(env, 'both');
-    const created = await env.http().post('/api/setup/security-types').set(auth(both)).send({ code: 'SHARES', name: 'Listed shares', category: 'other' });
+    const created = await env.http().post('/api/setup/security-types').set(auth(both)).send({ code: 'LISTED_SHARES_TEST', name: 'Listed shares', category: 'other' });
     const res = await env.http().post(`/api/setup/security-types/${created.body.id}/verify`).set(auth(both));
     assert.equal(res.status, 403);
     assert.match(res.body.message, /maker/);

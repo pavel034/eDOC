@@ -23,6 +23,8 @@ export async function setupTestEnv(): Promise<TestEnv> {
   await knex.raw('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
   await knex.migrate.latest();
   await seedBank(knex, 'sbac');
+  // Most tests check lines of one picked template; the Annexure-1 templates that add themselves are tested in reference.test.ts.
+  await knex('setting').where({ key: 'checklist.auto_templates' }).update({ value: JSON.stringify(false) });
   const app = await createApp();
   await app.init();
   const server = app.getHttpServer();
