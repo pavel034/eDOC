@@ -216,3 +216,87 @@ export interface SanctionRow {
 
 export const money = (n: unknown, currency = 'BDT') =>
   n === null || n === undefined || n === '' ? '' : `${currency} ${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+// ---------------------------------------------------------------- documentation and SSC
+
+export type DocStatus = 'pending' | 'obtained' | 'deferred' | 'waived' | 'inadequate';
+
+export interface DocSubItem {
+  key: string; label: string; mandatory: boolean; status: DocStatus;
+  obtained_date: string | null; expiry_date: string | null; deferred_until: string | null; remarks: string | null;
+}
+export interface DocItem extends Omit<DocSubItem, 'label'> {
+  document_title_id: number;
+  facility_keys: string[];
+  carried_from_item_id: number | null;
+  sub_items: DocSubItem[];
+}
+export interface DocAggregate { checklist_template_id: number | null; remarks: string | null; items: DocItem[] }
+
+export interface DocFile {
+  id: number; item_key: string; file_name: string; mime_type: string; size_bytes: number; is_verified: boolean;
+  uploaded_at: string; uploaded_by: number; uploaded_by_name: string | null;
+}
+export interface EditRequest {
+  id: number; documentation_id: number; reason: string; status: 'requested' | 'approved' | 'declined' | 'completed' | 'cancelled';
+  requested_by: number; requested_by_name: string | null; requested_at: string; decided_by: number | null; decided_by_name: string | null;
+  decided_at: string | null; decision_note: string | null; completed_at: string | null;
+  sanction_id?: number; sanction_no?: string; customer_no?: string; customer_name?: string;
+}
+export interface Outstanding { key: string; title: string; status: DocStatus; deferred_until: string | null }
+export interface SscRow {
+  id: number; ssc_no: string; kind: 'clean' | 'conditional'; ssc_date: string; status: 'submitted' | 'verified' | 'rejected' | 'cancelled' | 'superseded';
+  reject_reason: string | null; outstanding: Outstanding[]; created_by: number; created_by_name: string | null; created_at: string;
+  verified_at: string | null; verified_by_name: string | null; version: number; body?: string;
+}
+export interface Documentation {
+  id: number; sanction_id: number; status: CustomerStatus; reject_reason: string | null; version: number;
+  updated_by: number | null; submitted_by: number | null; verified_at: string | null; updated_at: string;
+  carried_from_documentation_id: number | null;
+  sanction_no: string; sanction_ref: string; sanction_date: string; sanction_lifecycle: string;
+  customer_id: number; customer_no: string; customer_name: string; banking_mode: string;
+  updated_by_name: string | null; verified_by_name: string | null;
+  facilities: Array<{ key: string; is_inner: boolean; limit_amount: number; cbs_account_no: string | null; type_name: string }>;
+  live: DocAggregate;
+  pending: DocAggregate | null;
+  files: DocFile[];
+  edit_requests: EditRequest[];
+  approved_edit_request: EditRequest | null;
+  sscs: SscRow[];
+  ssc_check: { ready: boolean; reason: string | null; clean_allowed: boolean; conditional_allowed: boolean; outstanding: Outstanding[] };
+}
+export interface DocumentationRow {
+  id: number; status: CustomerStatus; verified_at: string | null; sanction_id: number; sanction_no: string; sanction_ref: string; sanction_date: string;
+  customer_id: number; customer_no: string; customer_name: string; branch_name: string | null; has_pending: boolean;
+  total_items: number; done_items: number; deferred_items: number; latest_ssc: string | null;
+}
+
+/** Fetches a protected file with the session token and hands it to the browser. */
+export async function openFile(path: string, fileName: string, inline = false) {
+  const token = tokenStore.get();
+  const res = await fetch(`/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ApiError(res.status, data?.message ?? res.statusText);
+  }
+  const url = URL.createObjectURL(await res.blob());
+  if (inline) window.open(url, '_blank', 'noopener');
+  else {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export async function uploadFile<T>(path: string, fields: Record<string, string>, file: File): Promise<T> {
+  const token = tokenStore.get();
+  const body = new FormData();
+  for (const [k, v] of Object.entries(fields)) body.append(k, v);
+  body.append('file', file);
+  const res = await fetch(`/api${path}`, { method: 'POST', body, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, Array.isArray(data?.message) ? data.message.join('. ') : data?.message ?? res.statusText);
+  return data as T;
+}

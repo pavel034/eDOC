@@ -29,6 +29,8 @@ export const config = {
   appUrl: str('APP_URL', 'http://localhost:5173'),
   /** Core banking adapter: "mock" until the bank's own adapter exists. */
   cbsAdapter: str('CBS_ADAPTER', 'mock'),
+  /** Where uploaded documents are stored. Mount a volume or network share here in production. */
+  uploadDir: str('UPLOAD_DIR', './data/uploads'),
   admin: {
     username: str('ADMIN_USERNAME', 'admin'),
     password: str('ADMIN_PASSWORD', 'ChangeMe#123'),

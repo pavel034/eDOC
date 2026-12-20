@@ -8,6 +8,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, money, type Customer, type Sanction, type SanctionAggregate, type SetupRecord } from '../api';
 import { useAuth } from '../auth';
 import { LifecycleTag, SanctionStatusTag } from '../components/SanctionTags';
+import { SanctionDocumentationTab } from './DocumentationDetail';
 
 const CHARGE_TYPES = [
   ['lien', 'Lien'], ['hypothecation', 'Hypothecation'], ['registered_mortgage', 'Registered mortgage'], ['equitable_mortgage', 'Equitable mortgage'],
@@ -46,6 +47,7 @@ export function SanctionDetailPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [activateOpen, setActivateOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
+  const [tab, setTab] = useState('header');
   const [activateForm] = Form.useForm();
   const [closeForm] = Form.useForm();
 
@@ -153,7 +155,7 @@ export function SanctionDetailPage() {
             </>
           ) : sanction && (
             <>
-              {canEdit && <Button onClick={() => { setShowing('pending'); setEditing(true); }}>{sanction.verified_at && !openRequest ? 'Request a change' : 'Edit'}</Button>}
+              {canEdit && <Button onClick={() => { setShowing('pending'); setEditing(true); if (tab === 'documents') setTab('header'); }}>{sanction.verified_at && !openRequest ? 'Request a change' : 'Edit'}</Button>}
               {isMaker && settled && sanction.lifecycle === 'sanctioned' && <Button onClick={() => { activateForm.resetFields(); setActivateOpen(true); }}>Activate</Button>}
               {isMaker && settled && sanction.lifecycle !== 'closed' && <Button onClick={() => { closeForm.resetFields(); setCloseOpen(true); }}>Close</Button>}
               {canSubmit && <Button type="primary" loading={act.isPending} onClick={() => act.mutate({ action: 'submit' })}>Submit to checker</Button>}
@@ -206,7 +208,7 @@ export function SanctionDetailPage() {
       )}
 
       <Form form={form} layout="vertical" disabled={!editing} onFinish={(v) => save.mutate(v)}>
-        <Tabs items={[
+        <Tabs activeKey={tab} onChange={setTab} items={[
           {
             key: 'header', label: 'Approval and sanction', forceRender: true,
             children: (
@@ -351,9 +353,15 @@ export function SanctionDetailPage() {
               </Form.List>
             ),
           },
-          { key: 'documents', label: 'Documentation', disabled: true, children: null },
+          {
+            key: 'documents', label: 'Documentation', disabled: isNew || editing,
+            children: null, // rendered below, outside the sanction form
+          },
         ]} />
       </Form>
+      {tab === 'documents' && sanction && (
+        <SanctionDocumentationTab sanctionId={sanction.id} verified={!!sanction.verified_at} closed={sanction.lifecycle === 'closed'} templateId={sanction.live.checklist_template_id as number | null} />
+      )}
 
       <Modal open={rejectOpen} title="Reject" onCancel={() => setRejectOpen(false)} okText="Reject" okButtonProps={{ danger: true, disabled: !rejectReason.trim(), loading: act.isPending }}
         onOk={() => act.mutate({ action: 'reject', body: { reason: rejectReason } })}>

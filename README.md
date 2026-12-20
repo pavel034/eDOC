@@ -43,6 +43,15 @@ Credit, documentation and SSC, vault, reminders and reports follow in milestones
 - Activation: needs the real CBS customer ID and the CBS account of each main facility; a checker verifies it and the sanction becomes active. Closing works the same way.
 - New setup lists: facility types (11 seeded for SBAC) and covenant types (6). Rights: `sanctions.view`, `sanctions.maker`, `sanctions.checker`.
 
+## What is in milestone 4
+
+- One documentation checklist per verified sanction, built from a checklist template (setup list) or carried forward whole, with its files, from an earlier verified checklist of the same customer. Single lines can also be carried forward.
+- Each line: document title, the facilities it covers (one document can cover several), required or not, status (pending, obtained, deferred, waived, inadequate), obtained, expiry and deferral dates, remarks. Deferral, waiver and inadequacy need a reason. Titles set up with sub-items (guarantees, insurance policies, deposits) take one sub-item per copy, and the line's status is worked out from them.
+- File uploads per line and sub-item, stored in `UPLOAD_DIR` (a Docker volume by default). Size limit and allowed types are settings (`documents.max_file_mb`, `documents.allowed_types`). Verified files are archived and cannot be deleted.
+- Maker/checker on the whole checklist. After verification it is locked: the maker sends an edit request, a DM approves it, and the change is held until a checker verifies it. Every verified status change is kept as history (deferrals included).
+- SSC: clean only when every required line is obtained or waived; conditional lists the outstanding titles with their due dates. Wording comes from the SSC templates setup list. The maker generates it, a different user verifies and issues it, and a newer SSC replaces the older one. Printable PDF; an unverified SSC is marked "not issued".
+- Rights: `documentation.view`, `documentation.maker`, `documentation.checker`, `documentation.approve_edit` (DM), `ssc.maker`, `ssc.checker`.
+
 ## Layout
 
 ```

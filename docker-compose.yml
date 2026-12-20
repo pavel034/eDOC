@@ -24,6 +24,8 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-edoc}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-edoc}
       NODE_ENV: production
+    volumes:
+      - uploads:/app/data/uploads
     depends_on:
       db: { condition: service_healthy }
 
@@ -38,3 +40,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:

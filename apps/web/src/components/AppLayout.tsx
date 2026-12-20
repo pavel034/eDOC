@@ -1,5 +1,5 @@
 import { Layout, Menu, Dropdown, Typography, Space, Avatar } from 'antd';
-import { AuditOutlined, DashboardOutlined, SettingOutlined, TeamOutlined, UserOutlined, AppstoreOutlined, BankOutlined, IdcardOutlined, LogoutOutlined, KeyOutlined } from '@ant-design/icons';
+import { AuditOutlined, DashboardOutlined, SettingOutlined, TeamOutlined, UserOutlined, AppstoreOutlined, BankOutlined, EditOutlined, FileDoneOutlined, IdcardOutlined, LogoutOutlined, KeyOutlined } from '@ant-design/icons';
 import type { ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -26,6 +26,8 @@ export function AppLayout() {
     can('dashboard.view') && { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
     can('customers.view') && { key: '/customers', icon: <IdcardOutlined />, label: 'Customers' },
     can('sanctions.view') && { key: '/sanctions', icon: <BankOutlined />, label: 'Sanctions' },
+    can('documentation.view') && { key: '/documentation', icon: <FileDoneOutlined />, label: 'Documentation' },
+    (can('documentation.approve_edit') || can('documentation.maker')) && { key: '/edit-requests', icon: <EditOutlined />, label: 'Edit requests' },
     setupItems.length && { key: 'setup', icon: <AppstoreOutlined />, label: 'Setup', children: setupItems },
     adminItems.length && { key: 'admin', type: 'group' as const, label: 'Administration', children: adminItems },
   ].filter(Boolean);
@@ -45,7 +47,7 @@ export function AppLayout() {
         </div>
         <Menu
           mode="inline"
-          selectedKeys={[['/customers', '/sanctions'].find((p) => location.pathname.startsWith(p)) ?? location.pathname]}
+          selectedKeys={[['/customers', '/sanctions', '/documentation'].find((p) => location.pathname.startsWith(p)) ?? location.pathname]}
           defaultOpenKeys={location.pathname.startsWith('/setup') ? ['setup'] : []}
           items={items as never}
           onClick={(e) => navigate(e.key)}

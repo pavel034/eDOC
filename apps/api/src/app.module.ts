@@ -25,14 +25,18 @@ import { CustomersService } from './customers/customers.service';
 import { cbsProvider } from './cbs/cbs.provider';
 import { SanctionsController } from './sanctions/sanctions.controller';
 import { SanctionsService } from './sanctions/sanctions.service';
+import { DocumentationController, SscController } from './documentation/documentation.controller';
+import { DocumentationService } from './documentation/documentation.service';
+import { SscService } from './documentation/ssc.service';
 
 @Module({
   imports: [DbModule, JwtModule.register({ secret: config.jwtSecret })],
   controllers: [
     HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController, CustomersController, SanctionsController,
+    DocumentationController, SscController,
   ],
   providers: [
-    AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, SanctionsService, cbsProvider,
+    AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, SanctionsService, DocumentationService, SscService, cbsProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })
