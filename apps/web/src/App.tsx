@@ -1,0 +1,51 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Spin } from 'antd';
+import { useAuth } from './auth';
+import { AppLayout } from './components/AppLayout';
+import { LoginPage } from './pages/Login';
+import { ChangePasswordPage } from './pages/ChangePassword';
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordReset';
+import { DashboardPage } from './pages/Dashboard';
+import { UsersPage } from './pages/Users';
+import { GroupsPage } from './pages/Groups';
+import { SetupListPage } from './pages/SetupList';
+import { SettingsPage } from './pages/Settings';
+import { AuditPage } from './pages/Audit';
+import type { ReactNode } from 'react';
+
+function Guard({ permission, children }: { permission?: string; children: ReactNode }) {
+  const { can } = useAuth();
+  if (permission && !can(permission)) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+export function App() {
+  const { me, loading } = useAuth();
+  if (loading) return <Spin fullscreen />;
+
+  if (!me) {
+    return (
+      <Routes>
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="*" element={<LoginPage />} />
+      </Routes>
+    );
+  }
+  if (me.mustChangePassword) return <ChangePasswordPage forced />;
+
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="users" element={<Guard permission="users.view"><UsersPage /></Guard>} />
+        <Route path="groups" element={<Guard permission="groups.view"><GroupsPage /></Guard>} />
+        <Route path="setup/:list" element={<SetupListPage />} />
+        <Route path="settings" element={<Guard permission="settings.view"><SettingsPage /></Guard>} />
+        <Route path="audit" element={<Guard permission="audit.view"><AuditPage /></Guard>} />
+        <Route path="account/password" element={<ChangePasswordPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}

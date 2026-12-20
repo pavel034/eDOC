@@ -2,7 +2,10 @@
   "name": "edoc",
   "private": true,
   "description": "eDoc: credit administration document management",
-  "workspaces": ["apps/api", "apps/web"],
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
     "build": "npm run build -w apps/api && npm run build -w apps/web",
     "test": "npm test -w apps/api",
@@ -12,5 +15,7 @@
     "migrate": "npm run migrate -w apps/api",
     "seed": "npm run seed -w apps/api"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=22.12"
+  }
 }
