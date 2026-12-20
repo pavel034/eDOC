@@ -11,6 +11,7 @@ import {
 import { useAuth } from '../auth';
 import { SanctionStatusTag } from '../components/SanctionTags';
 import { DOC_STATUS, DocStatusTag, SscTag } from '../components/DocTags';
+import { DocumentationVaultTab } from './Vault';
 
 const DateInput = (props: Record<string, unknown>) => <Input type="date" {...props} />;
 const newKey = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -413,6 +414,7 @@ export function DocumentationDetailPage() {
       <Tabs activeKey={tab} onChange={setTab} items={[
         { key: 'checklist', label: 'Checklist', forceRender: true, children: checklist },
         { key: 'ssc', label: <Badge count={pendingSsc} size="small" offset={[8, 0]}>SSC</Badge>, children: sscPanel },
+        ...(can('vault.view') ? [{ key: 'vault', label: 'Vault', children: <DocumentationVaultTab doc={doc} /> }] : []),
         {
           key: 'history', label: 'Status history', children: (
             <Table size="small" rowKey="id" pagination={{ pageSize: 20, hideOnSinglePage: true }} dataSource={history}

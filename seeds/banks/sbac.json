@@ -42,7 +42,11 @@
       "docx",
       "xls",
       "xlsx"
-    ]
+    ],
+    "vault.file_prefix": "VLT",
+    "dashboard.expiry_window_days": 30,
+    "security.revaluation_months": 36,
+    "reminders.run_time": "08:00"
   },
   "branches": [
     {
@@ -68,7 +72,10 @@
         "setup.*.maker",
         "customers.view",
         "sanctions.view",
-        "documentation.view"
+        "documentation.view",
+        "reports.view",
+        "reminders.view",
+        "reminders.run"
       ]
     },
     {
@@ -87,7 +94,11 @@
         "sanctions.maker",
         "documentation.view",
         "documentation.maker",
-        "ssc.maker"
+        "ssc.maker",
+        "vault.view",
+        "vault.maker",
+        "reports.view",
+        "reminders.view"
       ]
     },
     {
@@ -106,7 +117,11 @@
         "sanctions.checker",
         "documentation.view",
         "documentation.checker",
-        "ssc.checker"
+        "ssc.checker",
+        "vault.view",
+        "vault.checker",
+        "reports.view",
+        "reminders.view"
       ]
     },
     {
@@ -123,7 +138,10 @@
         "sanctions.view",
         "sanctions.maker",
         "documentation.view",
-        "documentation.maker"
+        "documentation.maker",
+        "vault.view",
+        "vault.request",
+        "reports.view"
       ]
     },
     {
@@ -139,7 +157,10 @@
         "sanctions.view",
         "sanctions.checker",
         "documentation.view",
-        "documentation.checker"
+        "documentation.checker",
+        "vault.view",
+        "vault.request",
+        "reports.view"
       ]
     },
     {
@@ -153,7 +174,9 @@
         "customers.view",
         "sanctions.view",
         "documentation.view",
-        "documentation.approve_edit"
+        "documentation.approve_edit",
+        "vault.view",
+        "reports.view"
       ]
     },
     {
@@ -170,7 +193,10 @@
         "setup.*.view",
         "customers.view",
         "sanctions.view",
-        "documentation.view"
+        "documentation.view",
+        "vault.view",
+        "reports.view",
+        "reminders.view"
       ]
     }
   ],
@@ -554,7 +580,8 @@
           {
             "type": "branch_manager"
           }
-        ]
+        ],
+        "is_enabled": true
       },
       {
         "code": "TRADE_LICENSE",
@@ -569,7 +596,8 @@
           {
             "type": "rm"
           }
-        ]
+        ],
+        "is_enabled": true
       },
       {
         "code": "DEFERRAL",
@@ -587,7 +615,8 @@
           {
             "type": "branch_manager"
           }
-        ]
+        ],
+        "is_enabled": true
       },
       {
         "code": "CIB",
@@ -601,7 +630,8 @@
           {
             "type": "rm"
           }
-        ]
+        ],
+        "is_enabled": true
       },
       {
         "code": "RATING",
@@ -615,7 +645,8 @@
           {
             "type": "rm"
           }
-        ]
+        ],
+        "is_enabled": true
       },
       {
         "code": "COVENANT",
@@ -629,7 +660,8 @@
           {
             "type": "rm"
           }
-        ]
+        ],
+        "is_enabled": true
       },
       {
         "code": "SANCTION",
@@ -647,7 +679,81 @@
           {
             "type": "branch_manager"
           }
-        ]
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "GENERAL_DOCS",
+        "name": "Document expiry (general)",
+        "event_type": "document_expiry",
+        "lead_days": [
+          30,
+          15,
+          7
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "title_codes": [],
+        "is_enabled": true
+      },
+      {
+        "code": "VALUATION_REPORT",
+        "name": "Valuation report expiry",
+        "event_type": "document_expiry",
+        "lead_days": [
+          60,
+          30
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          },
+          {
+            "type": "branch_manager"
+          }
+        ],
+        "title_codes": [
+          "VALUATION_REPORT"
+        ],
+        "is_enabled": false
+      },
+      {
+        "code": "REVALUATION",
+        "name": "Security revaluation due",
+        "event_type": "valuation_due",
+        "lead_days": [
+          60,
+          30
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "VAULT_RETURN",
+        "name": "Vault file due back",
+        "event_type": "vault_return_due",
+        "lead_days": [
+          3,
+          1,
+          0
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          },
+          {
+            "type": "group",
+            "code": "CAD_MAKER"
+          }
+        ],
+        "is_enabled": true
       }
     ],
     "ssc-templates": [
@@ -662,6 +768,13 @@
         "name": "Conditional SSC",
         "kind": "conditional",
         "body": "This is to certify that security documents relating to the {{facility_word}} sanctioned to {{customer_name}} vide sanction ref. {{sanction_ref}} dated {{sanction_date}} have been obtained except the following, which are to be obtained by the dates shown:\n{{pending_documents}}"
+      }
+    ],
+    "vault-locations": [
+      {
+        "code": "HO-VAULT",
+        "name": "Head Office vault",
+        "description": "Main strong room, Head Office"
       }
     ]
   },

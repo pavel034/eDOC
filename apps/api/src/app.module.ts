@@ -28,15 +28,23 @@ import { SanctionsService } from './sanctions/sanctions.service';
 import { DocumentationController, SscController } from './documentation/documentation.controller';
 import { DocumentationService } from './documentation/documentation.service';
 import { SscService } from './documentation/ssc.service';
+import { VaultController } from './vault/vault.controller';
+import { VaultService } from './vault/vault.service';
+import { MonitoringController } from './monitoring/monitoring.controller';
+import { ExpiryService } from './monitoring/expiry.service';
+import { DashboardService } from './monitoring/dashboard.service';
+import { ReportsService } from './monitoring/reports.service';
+import { RemindersService } from './monitoring/reminders.service';
 
 @Module({
   imports: [DbModule, JwtModule.register({ secret: config.jwtSecret })],
   controllers: [
     HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController, CustomersController, SanctionsController,
-    DocumentationController, SscController,
+    DocumentationController, SscController, VaultController, MonitoringController,
   ],
   providers: [
-    AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, SanctionsService, DocumentationService, SscService, cbsProvider,
+    AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, SanctionsService, DocumentationService, SscService, VaultService,
+    ExpiryService, DashboardService, ReportsService, RemindersService, cbsProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })

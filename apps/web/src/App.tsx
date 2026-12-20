@@ -17,6 +17,9 @@ import { SanctionsPage } from './pages/Sanctions';
 import { SanctionDetailPage } from './pages/SanctionDetail';
 import { DocumentationPage, EditRequestsPage } from './pages/Documentation';
 import { DocumentationDetailPage } from './pages/DocumentationDetail';
+import { VaultFilePage, VaultPage } from './pages/Vault';
+import { ReportsPage } from './pages/Reports';
+import { RemindersPage } from './pages/Reminders';
 import type { ReactNode } from 'react';
 
 function Guard({ permission, children }: { permission?: string; children: ReactNode }) {
@@ -52,6 +55,10 @@ export function App() {
         <Route path="documentation" element={<Guard permission="documentation.view"><DocumentationPage /></Guard>} />
         <Route path="documentation/:id" element={<Guard permission="documentation.view"><DocumentationDetailPage key={location.pathname} /></Guard>} />
         <Route path="edit-requests" element={<Guard permission="documentation.view"><EditRequestsPage /></Guard>} />
+        <Route path="vault" element={<Guard permission="vault.view"><VaultPage /></Guard>} />
+        <Route path="vault/:id" element={<Guard permission="vault.view"><VaultFilePage key={location.pathname} /></Guard>} />
+        <Route path="reports" element={<Guard permission="reports.view"><ReportsPage /></Guard>} />
+        <Route path="reminders" element={<Guard permission="reminders.view"><RemindersPage /></Guard>} />
         <Route path="users" element={<Guard permission="users.view"><UsersPage /></Guard>} />
         <Route path="groups" element={<Guard permission="groups.view"><GroupsPage /></Guard>} />
         <Route path="setup/:list" element={<SetupListPage />} />

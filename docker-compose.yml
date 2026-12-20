@@ -29,6 +29,19 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
+  # Sends the daily reminder emails (same image as the API).
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    image: edoc-api:${EDOC_VERSION:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-edoc}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-edoc}
+      NODE_ENV: production
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      api: { condition: service_started }
+
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }
     image: edoc-web:${EDOC_VERSION:-latest}

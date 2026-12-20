@@ -26,7 +26,7 @@ export interface SetupListSpec {
 
 export const REMINDER_EVENTS = [
   'insurance_expiry', 'trade_license_expiry', 'deferral_due', 'cib_expiry', 'rating_expiry',
-  'covenant_due', 'document_expiry', 'sanction_expiry', 'valuation_due',
+  'covenant_due', 'document_expiry', 'sanction_expiry', 'valuation_due', 'vault_return_due',
 ];
 
 export const SETUP_LISTS: SetupListSpec[] = [
@@ -127,6 +127,7 @@ export const SETUP_LISTS: SetupListSpec[] = [
       { name: 'event_type', label: 'Event', type: 'enum', options: REMINDER_EVENTS, required: true },
       { name: 'lead_days', label: 'Days before', type: 'json' },
       { name: 'recipients', label: 'Recipients', type: 'json' },
+      { name: 'title_codes', label: 'Document titles (codes)', type: 'json' },
       { name: 'is_enabled', label: 'Enabled', type: 'boolean' },
     ],
   },
@@ -137,6 +138,15 @@ export const SETUP_LISTS: SetupListSpec[] = [
       { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
       { name: 'kind', label: 'Kind', type: 'enum', options: ['clean', 'conditional'], required: true },
       { name: 'body', label: 'Wording', type: 'text', required: true },
+    ],
+  },
+  {
+    key: 'vault-locations', table: 'vault_location', label: 'Vault locations', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'branch_id', label: 'Branch', type: 'ref', ref: 'branches' },
+      { name: 'description', label: 'Description', type: 'text' },
     ],
   },
 ];

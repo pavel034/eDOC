@@ -31,6 +31,8 @@ export const config = {
   cbsAdapter: str('CBS_ADAPTER', 'mock'),
   /** Where uploaded documents are stored. Mount a volume or network share here in production. */
   uploadDir: str('UPLOAD_DIR', './data/uploads'),
+  /** The bank's time zone: decides what "today" is for expiry lists and when reminders run. */
+  timeZone: str('BANK_TIME_ZONE', 'Asia/Dhaka'),
   admin: {
     username: str('ADMIN_USERNAME', 'admin'),
     password: str('ADMIN_PASSWORD', 'ChangeMe#123'),

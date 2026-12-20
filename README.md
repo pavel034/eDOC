@@ -52,6 +52,14 @@ Credit, documentation and SSC, vault, reminders and reports follow in milestones
 - SSC: clean only when every required line is obtained or waived; conditional lists the outstanding titles with their due dates. Wording comes from the SSC templates setup list. The maker generates it, a different user verifies and issues it, and a newer SSC replaces the older one. Printable PDF; an unverified SSC is marked "not issued".
 - Rights: `documentation.view`, `documentation.maker`, `documentation.checker`, `documentation.approve_edit` (DM), `ssc.maker`, `ssc.checker`.
 
+## What is in milestone 5
+
+- **Vault**: a vault file is one physical packet of a checklist's documents at a vault location (new setup list). Safe-in, temporary out, return and final release are each made by a maker and verified by a checker; branches raise requisitions for a file. Every file keeps its movement register.
+- **Reminders**: a separate `worker` container checks every five minutes and runs once a day at `reminders.run_time` (bank time zone, `BANK_TIME_ZONE`, default Asia/Dhaka). Each reminder rule (setup list) has an event, lead times such as 30, 15 and 7 days, recipients (`rm`, `branch_manager`, a user group, or an email address) and an on/off switch; `document_expiry` rules can name document titles, so the bank can add rules such as fitness certificate or ground rent without code. Each reminder is sent once and logged. Without `SMTP_HOST` the emails are only logged. Administration > Reminders previews, runs and lists them.
+- **Dashboard**: work waiting for checkers and the DM, records not verified, and the expiry and due lists (insurance, trade license, CIB, ratings, deferrals, other documents, covenants, sanctions, revaluation, vault returns), overdue first, for the next 7, 30 or 90 days. Everything respects the user's branches.
+- **Reports**: Customer Documentation Status, Pending Document, Deferral, Document Inadequacy, Total Expiry, Insurance, SSC, Security Value, Safe-in and Safe-out, User Log, each with filters and Excel and PDF export.
+- Rights: `vault.view`, `vault.request`, `vault.maker`, `vault.checker`, `reports.view`, `reminders.view`, `reminders.run`.
+
 ## Layout
 
 ```

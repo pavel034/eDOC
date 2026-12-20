@@ -300,3 +300,33 @@ export async function uploadFile<T>(path: string, fields: Record<string, string>
   if (!res.ok) throw new ApiError(res.status, Array.isArray(data?.message) ? data.message.join('. ') : data?.message ?? res.statusText);
   return data as T;
 }
+
+// ---------------------------------------------------------------- vault, dashboard, reports, reminders
+
+export interface ExpiryRow {
+  event: string; kind: string; entity_id: number; due_date: string; what: string; detail: string | null;
+  customer_id: number; customer_no: string; customer_name: string; branch_name: string | null;
+  sanction_id: number | null; sanction_no: string | null; documentation_id: number | null;
+}
+export interface DashboardData {
+  today: string; window_days: number;
+  expiry: Array<{ event: string; label: string; overdue: number; upcoming: number; rows: ExpiryRow[] }>;
+  unverified: Record<string, number>;
+  waiting: Record<string, number>;
+}
+export interface VaultMovement {
+  id: number; type: 'safe_in' | 'requisition' | 'temp_out' | 'return' | 'final_release'; status: string; movement_date: string;
+  purpose: string | null; handed_to: string | null; expected_return_date: string | null; requisition_id: number | null; remarks: string | null;
+  reject_reason: string | null; created_by: number; created_by_name: string | null; created_at: string; verified_by_name: string | null; verified_at: string | null;
+}
+export interface VaultFile {
+  id: number; file_no: string; documentation_id: number; location_id: number; location_name: string; shelf: string | null; description: string;
+  item_keys: string[]; status: 'pending_in' | 'in_vault' | 'temp_out' | 'released'; holder: string | null; due_back_date: string | null;
+  sanction_id: number; sanction_no: string; customer_id: number; customer_no: string; customer_name: string; branch_name: string | null;
+  items?: Array<{ key: string; name: string; status: string }>; movements?: VaultMovement[]; open_movement?: string | null;
+}
+export interface ReportDef {
+  key: string; title: string; description: string; filters: Array<'branch' | 'from' | 'to' | 'status' | 'q'>;
+  statuses?: Array<{ value: string; label: string }>; dateNote?: string;
+  columns: Array<{ key: string; title: string; type?: 'text' | 'date' | 'money' | 'number'; width?: number }>;
+}
