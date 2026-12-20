@@ -1,0 +1,35 @@
+import { SETUP_LISTS } from '../setup/registry';
+
+/**
+ * The catalogue of rights: one per menu and action. It is synced into the
+ * `permission` table on every start, so groups can be granted rights from the admin screens.
+ */
+export interface PermissionDef {
+  code: string;
+  menu: string;
+  action: string;
+  description: string;
+}
+
+const fixed: PermissionDef[] = [
+  { code: 'dashboard.view', menu: 'Dashboard', action: 'view', description: 'See the dashboard' },
+  { code: 'users.view', menu: 'Users', action: 'view', description: 'See users' },
+  { code: 'users.create', menu: 'Users', action: 'create', description: 'Create users' },
+  { code: 'users.edit', menu: 'Users', action: 'edit', description: 'Edit users, their groups, branches and rights' },
+  { code: 'users.unlock', menu: 'Users', action: 'unlock', description: 'Unlock locked users' },
+  { code: 'users.reset_password', menu: 'Users', action: 'reset_password', description: "Reset a user's password" },
+  { code: 'groups.view', menu: 'User groups', action: 'view', description: 'See user groups and their rights' },
+  { code: 'groups.manage', menu: 'User groups', action: 'manage', description: 'Create and edit user groups and their rights' },
+  { code: 'settings.view', menu: 'Settings', action: 'view', description: 'See system settings' },
+  { code: 'settings.edit', menu: 'Settings', action: 'edit', description: 'Change system settings' },
+  { code: 'audit.view', menu: 'Audit log', action: 'view', description: 'See the audit log' },
+];
+
+const setup: PermissionDef[] = SETUP_LISTS.flatMap((l) => [
+  { code: `setup.${l.key}.view`, menu: `Setup: ${l.label}`, action: 'view', description: `See ${l.label.toLowerCase()}` },
+  { code: `setup.${l.key}.maker`, menu: `Setup: ${l.label}`, action: 'maker', description: `Add and change ${l.label.toLowerCase()} (maker)` },
+  { code: `setup.${l.key}.checker`, menu: `Setup: ${l.label}`, action: 'checker', description: `Verify or reject changes to ${l.label.toLowerCase()} (checker)` },
+]);
+
+export const PERMISSIONS: PermissionDef[] = [...fixed, ...setup];
+export const PERMISSION_CODES = new Set(PERMISSIONS.map((p) => p.code));

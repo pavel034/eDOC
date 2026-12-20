@@ -1,0 +1,34 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { config } from './config';
+import { DbModule } from './common/db.module';
+import { AuditService } from './common/audit.service';
+import { AccessService } from './common/access.service';
+import { AuthGuard } from './common/auth.guard';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { LdapService } from './auth/ldap.service';
+import { MailService } from './mail/mail.service';
+import { SettingsController } from './settings/settings.controller';
+import { SettingsService } from './settings/settings.service';
+import { UsersController } from './users/users.controller';
+import { UsersService } from './users/users.service';
+import { GroupsController } from './groups/groups.controller';
+import { GroupsService } from './groups/groups.service';
+import { SetupController } from './setup/setup.controller';
+import { SetupService } from './setup/setup.service';
+import { AuditController } from './audit/audit.controller';
+import { HealthController } from './health.controller';
+
+@Module({
+  imports: [DbModule, JwtModule.register({ secret: config.jwtSecret })],
+  controllers: [
+    HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController,
+  ],
+  providers: [
+    AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService,
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
+})
+export class AppModule {}

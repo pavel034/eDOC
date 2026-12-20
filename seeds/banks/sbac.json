@@ -1,0 +1,153 @@
+{
+  "settings": {
+    "bank.name": "SBAC Bank PLC",
+    "bank.short_name": "SBAC",
+    "bank.address": "BSC Tower, 2-3 Rajuk Avenue, Motijheel C/A, Dhaka 1000",
+    "bank.logo_url": null,
+    "bank.currency": "BDT",
+    "bank.banking_modes": ["conventional", "islamic"],
+    "bank.terminology": {
+      "conventional": { "facility": "Facility", "interest": "Interest", "loan": "Loan" },
+      "islamic": { "facility": "Investment", "interest": "Profit", "loan": "Investment" }
+    },
+    "security.max_failed_logins": 3,
+    "security.password_min_length": 8,
+    "security.password_expiry_days": 90,
+    "security.session_minutes": 480,
+    "security.reset_link_minutes": 60,
+    "auth.ad_enabled": false
+  },
+  "branches": [
+    { "code": "HO", "name": "Head Office", "address": "BSC Tower, 2-3 Rajuk Avenue, Motijheel C/A, Dhaka 1000", "is_head_office": true }
+  ],
+  "groups": [
+    {
+      "code": "SYSADMIN", "name": "System Administrator", "all_branches": true,
+      "description": "Manages users, groups, rights and settings",
+      "permissions": ["dashboard.view", "users.*", "groups.*", "settings.*", "audit.view", "setup.*.view", "setup.*.maker"]
+    },
+    {
+      "code": "CAD_MAKER", "name": "Credit Administration (Maker)", "all_branches": true,
+      "description": "Head Office credit administration staff who prepare records",
+      "permissions": ["dashboard.view", "setup.*.view", "setup.*.maker"]
+    },
+    {
+      "code": "CAD_CHECKER", "name": "Credit Administration (Checker)", "all_branches": true,
+      "description": "Head Office credit administration staff who verify records",
+      "permissions": ["dashboard.view", "setup.*.view", "setup.*.checker", "audit.view"]
+    },
+    {
+      "code": "BRANCH_RM", "name": "Branch RM / User", "all_branches": false,
+      "description": "Relationship managers and branch users",
+      "permissions": ["dashboard.view", "setup.*.view"]
+    },
+    {
+      "code": "BRANCH_MANAGER", "name": "Branch Manager", "all_branches": false,
+      "description": "Confirms branch entries",
+      "permissions": ["dashboard.view", "setup.*.view"]
+    },
+    {
+      "code": "DM", "name": "DM (approves edit requests)", "all_branches": true,
+      "description": "Approves edit requests after verification. Role name to be confirmed with SBAC.",
+      "permissions": ["dashboard.view", "setup.*.view"]
+    },
+    {
+      "code": "AUDITOR", "name": "Auditor (read only)", "all_branches": true,
+      "description": "Read-only access including the audit log",
+      "permissions": ["dashboard.view", "users.view", "groups.view", "settings.view", "audit.view", "setup.*.view"]
+    }
+  ],
+  "lists": {
+    "code-types": [
+      { "code": "SECTOR_TYPE", "name": "Sector Type Code", "applies_to": "customer" },
+      { "code": "SECTOR", "name": "Sector Code", "applies_to": "customer" },
+      { "code": "SME", "name": "SME Code", "applies_to": "customer" },
+      { "code": "SEGMENT", "name": "Customer Segmentation Code", "applies_to": "customer" },
+      { "code": "ECON_PURPOSE", "name": "Economic Purpose Code", "applies_to": "facility" },
+      { "code": "SECURITY_CODE", "name": "Security Code", "applies_to": "security" }
+    ],
+    "rating-types": [
+      { "code": "ICRR", "name": "Internal Credit Risk Rating", "grades": ["Excellent", "Strong", "Good", "Moderate", "Marginal", "Unacceptable"], "validity_months": 12 },
+      { "code": "ECAI", "name": "External Credit Rating (ECAI)", "grades": ["1", "2", "3", "4", "5", "6"], "validity_months": 12 }
+    ],
+    "security-types": [
+      { "code": "CASH", "name": "Cash and cash equivalents (FDR, deposit schemes, savings instruments)", "category": "cash" },
+      { "code": "LAND_BUILDING", "name": "Land and building", "category": "property" },
+      { "code": "FLAT", "name": "Flat / apartment", "category": "property" },
+      { "code": "GENERAL_CHARGE", "name": "Hypothecation / general charge", "category": "charge" },
+      { "code": "PARI_PASSU", "name": "Pari-passu charge", "category": "charge" },
+      { "code": "OTHER", "name": "Other security", "category": "other" }
+    ],
+    "document-titles": [
+      { "code": "SANCTION_ACCEPT", "name": "Sanction letter duly accepted", "category": "general" },
+      { "code": "DP_NOTE", "name": "Demand promissory note", "category": "charge" },
+      { "code": "LETTER_ARRANGEMENT", "name": "Letter of arrangement", "category": "charge" },
+      { "code": "LETTER_CONTINUITY", "name": "Letter of continuity", "category": "charge" },
+      { "code": "LETTER_HYPOTHECATION", "name": "Letter of hypothecation", "category": "charge" },
+      { "code": "PERSONAL_GUARANTEE", "name": "Letter of personal guarantee", "category": "charge", "allows_sub_items": true },
+      { "code": "LIEN_FDR", "name": "Letter of lien and FDR / deposit instruments", "category": "security", "allows_sub_items": true },
+      { "code": "MORTGAGE_DEED", "name": "Registered mortgage deed", "category": "security" },
+      { "code": "IGPA", "name": "Irrevocable general power of attorney", "category": "security" },
+      { "code": "VALUATION_REPORT", "name": "Valuation report", "category": "security", "has_expiry": true },
+      { "code": "LEGAL_OPINION", "name": "Legal opinion / vetting", "category": "legal" },
+      { "code": "INSURANCE", "name": "Insurance policy", "category": "insurance", "has_expiry": true, "allows_sub_items": true },
+      { "code": "TRADE_LICENSE", "name": "Trade license", "category": "customer", "has_expiry": true },
+      { "code": "TIN", "name": "TIN certificate", "category": "customer" },
+      { "code": "BOARD_RESOLUTION", "name": "Board resolution", "category": "customer" },
+      { "code": "MOA_AOA", "name": "Memorandum and articles of association", "category": "customer" },
+      { "code": "FORM_XII", "name": "Form XII (list of directors)", "category": "customer" },
+      { "code": "CIB_REPORT", "name": "CIB report", "category": "customer", "has_expiry": true }
+    ],
+    "checklist-templates": [
+      {
+        "code": "GENERAL", "name": "General charge documents",
+        "description": "Starting template for most facilities. Adjust per product.",
+        "items": [
+          { "title_code": "SANCTION_ACCEPT", "mandatory": true },
+          { "title_code": "DP_NOTE", "mandatory": true },
+          { "title_code": "LETTER_ARRANGEMENT", "mandatory": true },
+          { "title_code": "LETTER_CONTINUITY", "mandatory": true },
+          { "title_code": "PERSONAL_GUARANTEE", "mandatory": true },
+          { "title_code": "CIB_REPORT", "mandatory": true },
+          { "title_code": "TRADE_LICENSE", "mandatory": true },
+          { "title_code": "INSURANCE", "mandatory": false }
+        ]
+      },
+      {
+        "code": "MORTGAGE", "name": "Mortgage-backed facilities",
+        "items": [
+          { "title_code": "SANCTION_ACCEPT", "mandatory": true },
+          { "title_code": "DP_NOTE", "mandatory": true },
+          { "title_code": "MORTGAGE_DEED", "mandatory": true },
+          { "title_code": "IGPA", "mandatory": true },
+          { "title_code": "VALUATION_REPORT", "mandatory": true },
+          { "title_code": "LEGAL_OPINION", "mandatory": true }
+        ]
+      }
+    ],
+    "reminder-rules": [
+      { "code": "INSURANCE", "name": "Insurance expiry", "event_type": "insurance_expiry", "lead_days": [30, 15, 7], "recipients": [{ "type": "rm" }, { "type": "branch_manager" }] },
+      { "code": "TRADE_LICENSE", "name": "Trade license expiry", "event_type": "trade_license_expiry", "lead_days": [30, 15, 7], "recipients": [{ "type": "rm" }] },
+      { "code": "DEFERRAL", "name": "Deferral due date", "event_type": "deferral_due", "lead_days": [15, 7, 1], "recipients": [{ "type": "rm" }, { "type": "branch_manager" }] },
+      { "code": "CIB", "name": "CIB report expiry", "event_type": "cib_expiry", "lead_days": [15, 7], "recipients": [{ "type": "rm" }] },
+      { "code": "RATING", "name": "Credit rating expiry", "event_type": "rating_expiry", "lead_days": [30, 15], "recipients": [{ "type": "rm" }] },
+      { "code": "COVENANT", "name": "Covenant due", "event_type": "covenant_due", "lead_days": [15, 7], "recipients": [{ "type": "rm" }] },
+      { "code": "SANCTION", "name": "Sanction / limit expiry", "event_type": "sanction_expiry", "lead_days": [60, 30, 15], "recipients": [{ "type": "rm" }, { "type": "branch_manager" }] }
+    ],
+    "ssc-templates": [
+      {
+        "code": "CLEAN", "name": "Clean SSC", "kind": "clean",
+        "body": "This is to certify that all security documents relating to the {{facility_word}} sanctioned to {{customer_name}} vide sanction ref. {{sanction_ref}} dated {{sanction_date}} have been obtained and found in order."
+      },
+      {
+        "code": "CONDITIONAL", "name": "Conditional SSC", "kind": "conditional",
+        "body": "This is to certify that security documents relating to the {{facility_word}} sanctioned to {{customer_name}} vide sanction ref. {{sanction_ref}} dated {{sanction_date}} have been obtained except the following, which are to be obtained by the dates shown:\n{{pending_documents}}"
+      }
+    ]
+  },
+  "codeValues": {
+    "SECTOR_TYPE": [ { "code": "PUBLIC", "name": "Public" }, { "code": "PRIVATE", "name": "Private" } ],
+    "SEGMENT": [ { "code": "CORPORATE", "name": "Corporate" }, { "code": "SME", "name": "SME" }, { "code": "RETAIL", "name": "Retail" } ],
+    "SME": [ { "code": "COTTAGE", "name": "Cottage" }, { "code": "MICRO", "name": "Micro" }, { "code": "SMALL", "name": "Small" }, { "code": "MEDIUM", "name": "Medium" } ]
+  }
+}

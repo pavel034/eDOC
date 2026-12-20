@@ -1,0 +1,56 @@
+/**
+ * Runtime configuration, read once from environment variables.
+ * Everything that differs between banks or environments (Test/UAT, Production, DR)
+ * comes from here or from the `setting` table, never from code.
+ */
+function str(name: string, fallback?: string): string {
+  const v = process.env[name];
+  if (v === undefined || v === '') {
+    if (fallback === undefined) throw new Error(`Missing environment variable ${name}`);
+    return fallback;
+  }
+  return v;
+}
+
+function int(name: string, fallback: number): number {
+  const v = process.env[name];
+  return v ? parseInt(v, 10) : fallback;
+}
+
+export const config = {
+  env: str('NODE_ENV', 'development'),
+  port: int('PORT', 3000),
+  databaseUrl: str('DATABASE_URL', 'postgres://postgres@localhost:5432/edoc'),
+  jwtSecret: str('JWT_SECRET', 'dev-only-change-me'),
+  /** Which file under seeds/banks/ to load with `npm run seed`. */
+  bankSeed: str('BANK_SEED', 'sbac'),
+  seedDir: str('SEED_DIR', ''),
+  /** Public address of the web app, used in password reset links. */
+  appUrl: str('APP_URL', 'http://localhost:5173'),
+  admin: {
+    username: str('ADMIN_USERNAME', 'admin'),
+    password: str('ADMIN_PASSWORD', 'ChangeMe#123'),
+    email: str('ADMIN_EMAIL', 'admin@example.com'),
+  },
+  ldap: {
+    /** e.g. ldaps://dc1.bank.local:636. Leave empty to turn AD sign-in off. */
+    url: str('LDAP_URL', ''),
+    /** DN or UPN template for binding; {username} is replaced, e.g. {username}@bank.local */
+    userTemplate: str('LDAP_USER_TEMPLATE', '{username}'),
+    timeoutMs: int('LDAP_TIMEOUT_MS', 5000),
+    tlsRejectUnauthorized: str('LDAP_TLS_REJECT_UNAUTHORIZED', 'true') === 'true',
+  },
+  smtp: {
+    /** Leave empty to log emails instead of sending them (development). */
+    host: str('SMTP_HOST', ''),
+    port: int('SMTP_PORT', 25),
+    secure: str('SMTP_SECURE', 'false') === 'true',
+    user: str('SMTP_USER', ''),
+    password: str('SMTP_PASSWORD', ''),
+    from: str('SMTP_FROM', 'edoc@localhost'),
+  },
+};
+
+if (config.env === 'production' && config.jwtSecret === 'dev-only-change-me') {
+  throw new Error('JWT_SECRET must be set in production');
+}

@@ -1,0 +1,121 @@
+/**
+ * The setup lists: every bank-specific list the rest of eDoc reads from.
+ * One generic controller serves them all, with maker/checker, so adding a list
+ * is a migration plus an entry here.
+ */
+export type FieldType = 'string' | 'text' | 'int' | 'boolean' | 'json' | 'enum' | 'ref';
+
+export interface FieldSpec {
+  name: string;
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  options?: string[]; // for enum
+  ref?: string; // setup list key, for ref
+  maxLength?: number;
+}
+
+export interface SetupListSpec {
+  key: string; // URL segment and permission suffix
+  table: string;
+  label: string;
+  fields: FieldSpec[];
+  /** Fields that must be unique among records (besides id). */
+  unique: string[];
+}
+
+export const REMINDER_EVENTS = [
+  'insurance_expiry', 'trade_license_expiry', 'deferral_due', 'cib_expiry', 'rating_expiry',
+  'covenant_due', 'document_expiry', 'sanction_expiry', 'valuation_due',
+];
+
+export const SETUP_LISTS: SetupListSpec[] = [
+  {
+    key: 'branches', table: 'branch', label: 'Branches', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 20 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'address', label: 'Address', type: 'string', maxLength: 500 },
+      { name: 'is_head_office', label: 'Head office', type: 'boolean' },
+    ],
+  },
+  {
+    key: 'code-types', table: 'code_type', label: 'Code types', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'applies_to', label: 'Applies to', type: 'enum', options: ['customer', 'facility', 'security'], required: true },
+      { name: 'description', label: 'Description', type: 'text' },
+    ],
+  },
+  {
+    key: 'code-values', table: 'code_value', label: 'Code values', unique: ['code_type_id', 'code'],
+    fields: [
+      { name: 'code_type_id', label: 'Code type', type: 'ref', ref: 'code-types', required: true },
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'sort_order', label: 'Sort order', type: 'int' },
+    ],
+  },
+  {
+    key: 'rating-types', table: 'rating_type', label: 'Rating types', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'grades', label: 'Grades', type: 'json' },
+      { name: 'validity_months', label: 'Valid for (months)', type: 'int' },
+    ],
+  },
+  {
+    key: 'security-types', table: 'security_type', label: 'Security types', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'category', label: 'Category', type: 'enum', options: ['cash', 'property', 'charge', 'other'], required: true },
+      { name: 'description', label: 'Description', type: 'text' },
+    ],
+  },
+  {
+    key: 'document-titles', table: 'document_title', label: 'Document titles', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 300 },
+      { name: 'category', label: 'Category', type: 'enum', options: ['general', 'charge', 'security', 'insurance', 'legal', 'customer', 'other'], required: true },
+      { name: 'has_expiry', label: 'Has expiry date', type: 'boolean' },
+      { name: 'allows_sub_items', label: 'Allows sub-items', type: 'boolean' },
+    ],
+  },
+  {
+    key: 'checklist-templates', table: 'checklist_template', label: 'Checklist templates', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'description', label: 'Description', type: 'text' },
+      { name: 'items', label: 'Lines', type: 'json' },
+    ],
+  },
+  {
+    key: 'reminder-rules', table: 'reminder_rule', label: 'Reminder rules', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'event_type', label: 'Event', type: 'enum', options: REMINDER_EVENTS, required: true },
+      { name: 'lead_days', label: 'Days before', type: 'json' },
+      { name: 'recipients', label: 'Recipients', type: 'json' },
+      { name: 'is_enabled', label: 'Enabled', type: 'boolean' },
+    ],
+  },
+  {
+    key: 'ssc-templates', table: 'ssc_template', label: 'SSC templates', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'kind', label: 'Kind', type: 'enum', options: ['clean', 'conditional'], required: true },
+      { name: 'body', label: 'Wording', type: 'text', required: true },
+    ],
+  },
+];
+
+export function findList(key: string): SetupListSpec | undefined {
+  return SETUP_LISTS.find((l) => l.key === key);
+}
