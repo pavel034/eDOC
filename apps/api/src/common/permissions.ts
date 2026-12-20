@@ -13,6 +13,10 @@ export interface PermissionDef {
 
 const fixed: PermissionDef[] = [
   { code: 'dashboard.view', menu: 'Dashboard', action: 'view', description: 'See the dashboard' },
+  { code: 'customers.view', menu: 'Customers', action: 'view', description: 'See customers of your branches' },
+  { code: 'customers.maker', menu: 'Customers', action: 'maker', description: 'Add and change customers (maker)' },
+  { code: 'customers.checker', menu: 'Customers', action: 'checker', description: 'Verify or reject customers (checker)' },
+  { code: 'customers.cbs_lookup', menu: 'Customers', action: 'cbs_lookup', description: 'Fetch customer details from core banking' },
   { code: 'users.view', menu: 'Users', action: 'view', description: 'See users' },
   { code: 'users.create', menu: 'Users', action: 'create', description: 'Create users' },
   { code: 'users.edit', menu: 'Users', action: 'edit', description: 'Edit users, their groups, branches and rights' },

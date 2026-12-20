@@ -20,14 +20,17 @@ import { SetupController } from './setup/setup.controller';
 import { SetupService } from './setup/setup.service';
 import { AuditController } from './audit/audit.controller';
 import { HealthController } from './health.controller';
+import { CustomersController } from './customers/customers.controller';
+import { CustomersService } from './customers/customers.service';
+import { cbsProvider } from './cbs/cbs.provider';
 
 @Module({
   imports: [DbModule, JwtModule.register({ secret: config.jwtSecret })],
   controllers: [
-    HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController,
+    HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController, CustomersController,
   ],
   providers: [
-    AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService,
+    AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, cbsProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })

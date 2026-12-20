@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Spin } from 'antd';
 import { useAuth } from './auth';
 import { AppLayout } from './components/AppLayout';
@@ -11,6 +11,8 @@ import { GroupsPage } from './pages/Groups';
 import { SetupListPage } from './pages/SetupList';
 import { SettingsPage } from './pages/Settings';
 import { AuditPage } from './pages/Audit';
+import { CustomersPage } from './pages/Customers';
+import { CustomerDetailPage } from './pages/CustomerDetail';
 import type { ReactNode } from 'react';
 
 function Guard({ permission, children }: { permission?: string; children: ReactNode }) {
@@ -21,6 +23,7 @@ function Guard({ permission, children }: { permission?: string; children: ReactN
 
 export function App() {
   const { me, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <Spin fullscreen />;
 
   if (!me) {
@@ -38,6 +41,8 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
+        <Route path="customers" element={<Guard permission="customers.view"><CustomersPage /></Guard>} />
+        <Route path="customers/:id" element={<Guard permission="customers.view"><CustomerDetailPage key={location.pathname} /></Guard>} />
         <Route path="users" element={<Guard permission="users.view"><UsersPage /></Guard>} />
         <Route path="groups" element={<Guard permission="groups.view"><GroupsPage /></Guard>} />
         <Route path="setup/:list" element={<SetupListPage />} />

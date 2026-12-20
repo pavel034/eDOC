@@ -85,3 +85,69 @@ export interface SetupRecord {
   updated_at: string;
   [key: string]: unknown;
 }
+
+export type CustomerStatus = 'draft' | 'submitted' | 'verified' | 'rejected';
+
+export interface CustomerAggregate {
+  cbs_id: string | null;
+  name: string;
+  customer_type: string;
+  banking_mode: 'conventional' | 'islamic';
+  branch_id: number;
+  rm_user_id: number | null;
+  customer_group_id: number | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  tin: string | null;
+  bin_vat: string | null;
+  trade_license_no: string | null;
+  trade_license_expiry: string | null;
+  registration_no: string | null;
+  incorporation_date: string | null;
+  business_nature: string | null;
+  remarks: string | null;
+  branch_ids: number[];
+  people: Array<Record<string, unknown>>;
+  guarantors: Array<Record<string, unknown>>;
+  codes: Array<{ code_type_id: number; code_value_id: number }>;
+  ratings: Array<Record<string, unknown>>;
+  cib_reports: Array<Record<string, unknown>>;
+}
+
+export interface Customer {
+  id: number;
+  customer_no: string;
+  status: CustomerStatus;
+  pending_action: 'create' | 'update' | null;
+  reject_reason: string | null;
+  version: number;
+  created_by: number;
+  updated_by: number | null;
+  submitted_by: number | null;
+  verified_at: string | null;
+  updated_at: string;
+  branch_name: string;
+  rm_name: string | null;
+  updated_by_name: string | null;
+  submitted_by_name: string | null;
+  verified_by_name: string | null;
+  live: CustomerAggregate;
+  pending: CustomerAggregate | null;
+}
+
+export interface CustomerRow {
+  id: number;
+  customer_no: string;
+  cbs_id: string | null;
+  name: string;
+  customer_type: string;
+  banking_mode: string;
+  branch_name: string;
+  rm_name: string | null;
+  status: CustomerStatus;
+  pending_action: string | null;
+  verified_at: string | null;
+  updated_by: number | null;
+  submitted_by: number | null;
+}

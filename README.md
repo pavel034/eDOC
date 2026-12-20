@@ -4,10 +4,10 @@ Credit administration document management: track every borrower's sanctions, sec
 documents from approval to SSC and vault, with maker/checker on every change.
 Built in-house for SBAC Bank PLC and kept configurable so another bank can run it without code changes.
 
-This repository holds **milestone 1 (Foundation)** of the
-[first-version plan](https://claude.ai/artifact/DiRQJ96uHvY11TSNZ8MESY): sign-in, users, groups and rights,
-audit log, setup lists, database migrations and Docker packaging. Customers, credit, documentation,
-vault, reminders and reports follow in milestones 2 to 5.
+Built so far, following the [first-version plan](https://claude.ai/artifact/DiRQJ96uHvY11TSNZ8MESY):
+**milestone 1 (Foundation)**: sign-in, users, groups and rights, audit log, setup lists, migrations and Docker;
+**milestone 2 (Customers)**: the customer record with all its tabs, core banking lookup and maker/checker.
+Credit, documentation and SSC, vault, reminders and reports follow in milestones 3 to 5.
 
 ## What is in milestone 1
 
@@ -21,6 +21,18 @@ vault, reminders and reports follow in milestones 2 to 5.
 | Maker/checker | Every setup change waits for a different user to verify it. Live values stay in use until then. Rejections need a reason. |
 | Audit log | Every change, sign-in, failed sign-in and lockout, with the record before and after as JSON, user, time and IP. |
 | Settings | Bank name, logo, terminology (conventional and Islamic), password rules, session length, AD switch. |
+
+## What is in milestone 2
+
+| Area | What works |
+| --- | --- |
+| Customer record | eDoc's own unique customer ID, CBS ID (or a temporary ID until activation), type, conventional or Islamic banking, home branch plus other branches, RM, group concern, TIN, BIN/VAT, trade license with expiry, registration. |
+| Tabs | People and signatories (owners, directors, partners, proprietor, NID), guarantors, codes (one per customer code type), credit ratings with validity, CIB reports with classification and expiry. Sanctions and documents tabs arrive in milestones 3 and 4. |
+| Core banking | "Fetch from core banking" fills the form from the CBS. It sits behind a `CbsAdapter` interface; a stand-in with test data (`CBS_ADAPTER=mock`) runs until SBAC shares its API spec. |
+| Maker/checker | Draft, submit, verify or reject (with reason), withdraw. Once verified the record is locked: a change is held as a whole and replaces the verified record only when a different user verifies it. The checker sees which parts changed. |
+| Branch scoping | A customer is visible to users of its home branch and of any other branch it banks with. |
+| Duplicates | Same CBS ID is refused; same TIN, trade license or owner NID is flagged while typing. |
+| Dashboard | Customers waiting for a checker and customers not verified yet. |
 
 ## Layout
 

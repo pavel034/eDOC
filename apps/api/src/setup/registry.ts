@@ -40,6 +40,14 @@ export const SETUP_LISTS: SetupListSpec[] = [
     ],
   },
   {
+    key: 'customer-groups', table: 'customer_group', label: 'Group concerns', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'description', label: 'Description', type: 'text' },
+    ],
+  },
+  {
     key: 'code-types', table: 'code_type', label: 'Code types', unique: ['code'],
     fields: [
       { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },

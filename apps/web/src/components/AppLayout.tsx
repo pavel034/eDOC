@@ -1,5 +1,5 @@
 import { Layout, Menu, Dropdown, Typography, Space, Avatar } from 'antd';
-import { AuditOutlined, DashboardOutlined, SettingOutlined, TeamOutlined, UserOutlined, AppstoreOutlined, LogoutOutlined, KeyOutlined } from '@ant-design/icons';
+import { AuditOutlined, DashboardOutlined, SettingOutlined, TeamOutlined, UserOutlined, AppstoreOutlined, IdcardOutlined, LogoutOutlined, KeyOutlined } from '@ant-design/icons';
 import type { ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -24,6 +24,7 @@ export function AppLayout() {
 
   const items = [
     can('dashboard.view') && { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
+    can('customers.view') && { key: '/customers', icon: <IdcardOutlined />, label: 'Customers' },
     setupItems.length && { key: 'setup', icon: <AppstoreOutlined />, label: 'Setup', children: setupItems },
     adminItems.length && { key: 'admin', type: 'group' as const, label: 'Administration', children: adminItems },
   ].filter(Boolean);
@@ -43,7 +44,7 @@ export function AppLayout() {
         </div>
         <Menu
           mode="inline"
-          selectedKeys={[location.pathname]}
+          selectedKeys={[location.pathname.startsWith('/customers') ? '/customers' : location.pathname]}
           defaultOpenKeys={location.pathname.startsWith('/setup') ? ['setup'] : []}
           items={items as never}
           onClick={(e) => navigate(e.key)}
