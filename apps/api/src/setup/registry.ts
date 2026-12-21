@@ -42,6 +42,16 @@ export const SETUP_LISTS: SetupListSpec[] = [
     ],
   },
   {
+    key: 'workflow-templates', table: 'workflow_template', label: 'Approval workflows', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'module', label: 'Used for', type: 'enum', options: ['document', 'outgoing', 'incoming'], default: 'document' },
+      { name: 'description', label: 'Description', type: 'text' },
+      { name: 'steps', label: 'Steps', type: 'json', required: true },
+    ],
+  },
+  {
     key: 'departments', table: 'department', label: 'Departments', unique: ['code'],
     fields: [
       { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },

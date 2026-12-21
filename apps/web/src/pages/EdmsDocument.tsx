@@ -4,13 +4,14 @@ import { ContainerOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, Expo
 import dayjs from 'dayjs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, blobUrl, openFile, postForm, type EdmsDocument, type EdmsVersion } from '../api';
+import { api, blobUrl, openFile, postForm, type EdmsDocument, type EdmsVersion, type WfInstance } from '../api';
+import { WorkflowPanel } from '../components/WorkflowPanel';
 import { ConfidentialityTag, DocStatusTag, DOC_STATUS_LABELS, fileSize, useEdmsLookups } from '../components/EdmsTags';
 
 const PREVIEWABLE = /^(application\/pdf|image\/(png|jpeg|gif|webp)|text\/plain)$/;
 const ACTIONS: Record<string, string> = {
   upload: 'Uploaded', version: 'New version', update: 'Details changed', view: 'Viewed', preview: 'Previewed', download: 'Downloaded',
-  archive: 'Archived', restore: 'Restored', access: 'Access changed',
+  archive: 'Archived', restore: 'Restored', access: 'Access changed', workflow: 'Approval',
 };
 
 function Preview({ version }: { version: EdmsVersion }) {
@@ -128,6 +129,7 @@ export function EdmsDocumentPage() {
   const [vNote, setVNote] = useState('');
   const [shown, setShown] = useState<number | null>(null);
   const { data: doc, isLoading, error } = useQuery({ queryKey: ['edms', 'doc', docId], queryFn: () => api<EdmsDocument>(`/edms/documents/${docId}`) });
+  const { data: wf } = useQuery({ queryKey: ['edms', 'wf', docId], queryFn: () => api<{ current: WfInstance | null }>(`/workflow/documents/${docId}`), enabled: !!doc });
   const refresh = (d: EdmsDocument) => { qc.setQueryData(['edms', 'doc', docId], d); qc.invalidateQueries({ queryKey: ['edms', 'list'] }); };
   const act = useMutation({
     mutationFn: (a: 'archive' | 'restore') => api<EdmsDocument>(`/edms/documents/${docId}/${a}`, { method: 'POST' }),
@@ -186,7 +188,9 @@ export function EdmsDocumentPage() {
           </Card>
         </Col>
         <Col xs={24} xl={9}>
-          <Card size="small">
+          <WorkflowPanel queryKey={['edms', 'wf', docId]} current={wf?.current ?? null} module="document" canSubmit={!doc.archived_at && (doc.can.edit || doc.can.upload)}
+            startPath={`/workflow/documents/${docId}/start`} onChange={() => qc.invalidateQueries({ queryKey: ['edms', 'doc', docId] })} />
+          <Card size="small" style={{ marginTop: 16 }}>
             <Tabs items={[
               {
                 key: 'details', label: 'Details', children: (
@@ -231,7 +235,7 @@ export function EdmsDocumentPage() {
                 key: 'activity', label: <span><HistoryOutlined /> Activity</span>, children: (
                   <Timeline items={doc.activity.slice(0, 40).map((a) => ({
                     color: ['download', 'preview', 'view'].includes(a.action) ? 'gray' : a.action === 'archive' ? 'purple' : 'green',
-                    children: <span><b>{ACTIONS[a.action] ?? a.action}</b> by {a.user ?? 'system'}<br /><small style={{ color: '#888' }}>{dayjs(a.at).format('D MMM YYYY, HH:mm')}{a.detail ? ` · ${a.detail}` : ''}</small></span>,
+                    content: <span><b>{ACTIONS[a.action] ?? a.action}</b> by {a.user ?? 'system'}<br /><small style={{ color: '#888' }}>{dayjs(a.at).format('D MMM YYYY, HH:mm')}{a.detail ? ` · ${a.detail}` : ''}</small></span>,
                   }))} />
                 ),
               },

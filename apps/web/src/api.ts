@@ -387,3 +387,43 @@ export async function blobUrl(path: string): Promise<string> {
   }
   return URL.createObjectURL(await res.blob());
 }
+
+// ---------------------------------------------------------------- workflow and correspondence
+
+export interface WfStep { name: string; kind?: string; assignees: string[]; mode?: 'any' | 'all'; sla_hours?: number; escalate_to?: string }
+export interface WfTemplate { id: number; code: string; name: string; description: string | null; module: string; steps: WfStep[] }
+export interface WfTask {
+  id: number; step_no: number; step_name: string; status: string; assignee: string; assignee_type: 'user' | 'role' | 'department'; due_at: string | null;
+  escalated_at: string | null; acted_by_name: string | null; acted_for_name: string | null; acted_at: string | null; comment: string | null;
+  can_act: boolean; blocked_reason: string | null; on_behalf_of: number | null;
+}
+export interface WfHistory { id: number; action: string; step_no: number | null; user: string | null; on_behalf_of_name: string | null; detail: string | null; comment: string | null; at: string }
+export interface WfInstance {
+  id: number; entity_type: string; entity_id: number; status: string; current_step: number; title: string; link: string; steps: WfStep[];
+  template_name: string; started_by_name: string; started_at: string; finished_at: string | null; tasks: WfTask[]; history: WfHistory[]; can_cancel: boolean;
+}
+export interface WfMyTask {
+  id: number; step_no: number; step_name: string; due_at: string | null; instance_id: number; title: string; link: string; entity_type: string;
+  submitted_by: string; started_at: string; steps_total: number; overdue: boolean; can_act: boolean; blocked_reason: string | null; escalated_at: string | null;
+}
+export interface Letter {
+  id: number; direction: 'in' | 'out'; ref_no: string; external_ref: string | null; subject: string; organization: string | null; person: string | null; address: string | null;
+  letter_date: string | null; received_on: string | null; sent_on: string | null; mode: string | null; priority: string; department_id: number | null;
+  responsible_user_id: number | null; due_date: string | null; related_id: number | null; remarks: string | null; body: string | null; status: string;
+  confidentiality: Confidentiality; dispatch_ref: string | null; created_at: string; overdue: boolean;
+  department?: { id: number; name: string } | null; responsible?: { id: number; full_name: string } | null; prepared_by_user?: { id: number; full_name: string } | null;
+  approved_by_user?: { id: number; full_name: string } | null; created_by_user?: { id: number; full_name: string } | null;
+  documents?: Array<{ id: number; doc_no?: string; title?: string; status?: string; hidden?: boolean; can_download?: boolean; version?: EdmsVersion }>;
+  related?: Array<{ id: number; direction: 'in' | 'out'; ref_no: string; subject: string; status: string }>;
+  log?: Array<{ id: number; action: string; detail: string | null; at: string; user: string | null }>;
+  workflow?: { current: WfInstance | null; earlier: Array<{ id: number; status: string }> } | null;
+  can?: { edit: boolean; assign: boolean; progress: boolean; submit: boolean; dispatch: boolean; reply: boolean; attach: boolean };
+  // list extras
+  department_name?: string; responsible_name?: string; related_ref?: string | null; attachments?: number; prepared_by_name?: string | null;
+}
+export interface LetterRow {
+  id: number; direction: 'in' | 'out'; ref_no: string; external_ref: string | null; subject: string; organization: string | null; person: string | null;
+  letter_date: string | null; received_on: string | null; sent_on: string | null; mode: string | null; priority: string; due_date: string | null; status: string;
+  confidentiality: Confidentiality; created_at: string; department: string | null; responsible: string | null; prepared_by_name: string | null;
+  related_ref: string | null; overdue: boolean; attachments: number;
+}

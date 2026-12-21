@@ -52,6 +52,14 @@ const fixed: PermissionDef[] = [
   { code: 'edms.archive', menu: 'Documents', action: 'archive', description: 'Archive and restore documents' },
   { code: 'edms.confidential', menu: 'Documents', action: 'confidential', description: 'See every confidential and restricted document' },
   { code: 'edms.manage_access', menu: 'Documents', action: 'manage_access', description: 'Grant access to confidential and restricted documents' },
+  { code: 'workflow.submit', menu: 'Workflow', action: 'submit', description: 'Send documents and letters for approval' },
+  { code: 'workflow.view_all', menu: 'Workflow', action: 'view_all', description: 'See every approval in progress' },
+  { code: 'workflow.cancel', menu: 'Workflow', action: 'cancel', description: "Cancel someone else's approval in progress" },
+  { code: 'workflow.delegate_any', menu: 'Workflow', action: 'delegate_any', description: 'Set up delegations for other users' },
+  { code: 'correspondence.view', menu: 'Correspondence', action: 'view', description: 'See incoming and outgoing letters' },
+  { code: 'correspondence.register', menu: 'Correspondence', action: 'register', description: 'Register incoming letters and draft outgoing ones' },
+  { code: 'correspondence.assign', menu: 'Correspondence', action: 'assign', description: 'Assign incoming letters to a department and officer' },
+  { code: 'correspondence.dispatch', menu: 'Correspondence', action: 'dispatch', description: 'Record approved outgoing letters as sent' },
   { code: 'system.check', menu: 'System check', action: 'view', description: 'See go-live readiness and test email, AD and core banking' },
 ];
 

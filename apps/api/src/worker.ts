@@ -3,15 +3,17 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { RemindersService } from './monitoring/reminders.service';
+import { WorkflowService } from './workflow/workflow.service';
 
 /**
- * Background worker: sends the daily reminder emails. Runs as its own container so a slow
+ * Background worker: sends the daily reminder emails and escalates overdue approval steps. Runs as its own container so a slow
  * mail gateway never slows the screens. It checks every five minutes and runs once a day,
  * at the time in the reminders.run_time setting (bank time zone).
  */
 async function main() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['log', 'warn', 'error'] });
   const reminders = app.get(RemindersService);
+  const workflow = app.get(WorkflowService);
   const log = new Logger('Worker');
   const tick = async () => {
     try {
@@ -19,6 +21,12 @@ async function main() {
       if (r) log.log(`Reminder run for ${r.date}: ${r.reminders} reminders in ${r.emails} emails`);
     } catch (e) {
       log.error(`Reminder run failed: ${(e as Error).message}`);
+    }
+    try {
+      const n = await workflow.escalate();
+      if (n) log.log(`Escalated ${n} overdue approval step(s)`);
+    } catch (e) {
+      log.error(`Escalation failed: ${(e as Error).message}`);
     }
   };
   await tick();

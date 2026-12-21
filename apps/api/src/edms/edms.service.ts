@@ -85,6 +85,11 @@ export class EdmsService {
     return row;
   }
 
+  /** Throws unless the user may see the document. */
+  async assertVisible(ctx: RequestContext, id: number) {
+    await this.findVisible(ctx, id);
+  }
+
   /** Download right: edms.download, and for restricted documents an explicit grant that allows downloading (or ownership). */
   private async canDownload(ctx: RequestContext, d: Row): Promise<boolean> {
     if (!ctx.user!.permissions.has('edms.download')) return false;
@@ -216,6 +221,10 @@ export class EdmsService {
     return [...new Set((t ?? []).map((x) => String(x).trim().toLowerCase()).filter(Boolean).map((x) => x.slice(0, 50)))].slice(0, 30);
   }
 
+  private async inApproval(id: number) {
+    return !!(await this.knex('workflow_instance').where({ entity_type: 'edms_document', entity_id: id, status: 'in_progress' }).first());
+  }
+
   /** Approved and rejected are decisions: only holders of edms.approve may set them. */
   private checkStatus(ctx: RequestContext, status?: string) {
     if (status && ['approved', 'rejected'].includes(status) && !ctx.user!.permissions.has('edms.approve')) {
@@ -320,6 +329,7 @@ export class EdmsService {
     if (!ctx.user!.permissions.has('edms.upload')) throw new ForbiddenException('You cannot upload documents');
     const d = await this.findVisible(ctx, id);
     if (d.archived_at) throw new BadRequestException('Restore the document from the archive first');
+    if (await this.inApproval(id)) throw new ConflictException('The document is in an approval. Withdraw it or have it returned before changing the file.');
     const ext = await this.checkFile(file);
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
     const last = await this.knex('edms_version').where({ document_id: id }).orderBy('version_no', 'desc').first();
@@ -353,7 +363,8 @@ export class EdmsService {
     }
     if (meta.tags !== undefined) patch.tags = JSON.stringify(this.tags(meta.tags));
     if (patch.status === 'archived') throw new BadRequestException('Use Archive to archive a document');
-    if (patch.status !== d.status) {
+    if (patch.status !== undefined && patch.status !== d.status) {
+      if (await this.inApproval(id)) throw new ConflictException('The document is in an approval: its status follows the approval');
       this.checkStatus(ctx, patch.status);
       const lastUploader = (await this.knex('edms_version').where({ document_id: id }).orderBy('version_no', 'desc').first('uploaded_by'))?.uploaded_by;
       if (['approved', 'rejected'].includes(patch.status) && (d.created_by === ctx.user!.id || lastUploader === ctx.user!.id)) {
@@ -377,6 +388,7 @@ export class EdmsService {
     const d = await this.findVisible(ctx, id);
     if (restore && !d.archived_at) throw new BadRequestException('The document is not archived');
     if (!restore && d.archived_at) throw new BadRequestException('The document is already archived');
+    if (!restore && (await this.inApproval(id))) throw new ConflictException('The document is in an approval. Withdraw it first.');
     await this.knex.transaction(async (trx) => {
       await trx('edms_document').where({ id }).update(restore
         ? { archived_at: null, archived_by: null, status: d.status_before_archive ?? 'approved', status_before_archive: null, updated_by: ctx.user!.id, updated_at: trx.fn.now() }
@@ -389,6 +401,10 @@ export class EdmsService {
 
   async remove(ctx: RequestContext, id: number) {
     const d = await this.findVisible(ctx, id);
+    if (await this.knex('workflow_instance').where({ entity_type: 'edms_document', entity_id: id }).first()) {
+      throw new ConflictException('This document has an approval record, which must be kept. Archive it instead.');
+    }
+    if (await this.knex('correspondence_document').where({ document_id: id }).first()) throw new ConflictException('This document is attached to a letter. Archive it instead.');
     const versions = await this.knex('edms_version').where({ document_id: id });
     await this.knex.transaction(async (trx) => {
       await this.audit.log(ctx, 'delete', 'edms_document', id, { doc_no: d.doc_no, title: d.title, versions: versions.map((v) => ({ file_name: v.file_name, sha256: v.sha256 })) }, null, trx);

@@ -23,6 +23,9 @@ import { ReportsPage } from './pages/Reports';
 import { RemindersPage } from './pages/Reminders';
 import { RepositoryPage } from './pages/Repository';
 import { EdmsDocumentPage } from './pages/EdmsDocument';
+import { WorkflowPage } from './pages/Workflow';
+import { CorrespondenceDetailPage, CorrespondenceListPage } from './pages/Correspondence';
+import { OrganisationPage } from './pages/Organisation';
 import type { ReactNode } from 'react';
 
 function Guard({ permission, children }: { permission?: string; children: ReactNode }) {
@@ -58,6 +61,12 @@ export function App() {
         <Route path="branches" element={<Guard permission="edms.view"><RepositoryPage key="branch" mode="branch" /></Guard>} />
         <Route path="circulars" element={<Guard permission="edms.view"><RepositoryPage key="circulars" mode="circulars" /></Guard>} />
         <Route path="archive" element={<Guard permission="edms.view"><RepositoryPage key="archive" mode="archive" /></Guard>} />
+        <Route path="workflow" element={<WorkflowPage />} />
+        <Route path="correspondence/in" element={<Guard permission="correspondence.view"><CorrespondenceListPage key="in" dir="in" /></Guard>} />
+        <Route path="correspondence/out" element={<Guard permission="correspondence.view"><CorrespondenceListPage key="out" dir="out" /></Guard>} />
+        <Route path="correspondence/in/:id" element={<Guard permission="correspondence.view"><CorrespondenceDetailPage key={location.pathname} dir="in" /></Guard>} />
+        <Route path="correspondence/out/:id" element={<Guard permission="correspondence.view"><CorrespondenceDetailPage key={location.pathname} dir="out" /></Guard>} />
+        <Route path="organisation" element={<Guard permission="users.view"><OrganisationPage /></Guard>} />
         <Route path="customers" element={<Guard permission="customers.view"><CustomersPage /></Guard>} />
         <Route path="customers/:id" element={<Guard permission="customers.view"><CustomerDetailPage key={location.pathname} /></Guard>} />
         <Route path="sanctions" element={<Guard permission="sanctions.view"><SanctionsPage /></Guard>} />

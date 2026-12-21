@@ -85,7 +85,15 @@
         "edms.archive",
         "edms.manage_access",
         "setup.departments.maker",
-        "setup.document-categories.maker"
+        "setup.document-categories.maker",
+        "workflow.submit",
+        "workflow.view_all",
+        "workflow.cancel",
+        "workflow.delegate_any",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.assign",
+        "correspondence.dispatch"
       ]
     },
     {
@@ -112,7 +120,11 @@
         "edms.view",
         "edms.upload",
         "edms.edit",
-        "edms.download"
+        "edms.download",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.dispatch"
       ]
     },
     {
@@ -143,7 +155,12 @@
         "edms.approve",
         "edms.archive",
         "setup.departments.checker",
-        "setup.document-categories.checker"
+        "setup.document-categories.checker",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.assign",
+        "correspondence.dispatch"
       ]
     },
     {
@@ -166,7 +183,10 @@
         "reports.view",
         "edms.view",
         "edms.upload",
-        "edms.download"
+        "edms.download",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register"
       ]
     },
     {
@@ -189,7 +209,11 @@
         "edms.view",
         "edms.upload",
         "edms.edit",
-        "edms.download"
+        "edms.download",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.assign"
       ]
     },
     {
@@ -208,7 +232,11 @@
         "reports.view",
         "edms.view",
         "edms.download",
-        "edms.confidential"
+        "edms.confidential",
+        "workflow.view_all",
+        "workflow.cancel",
+        "correspondence.view",
+        "correspondence.assign"
       ]
     },
     {
@@ -231,7 +259,9 @@
         "reminders.view",
         "edms.view",
         "edms.download",
-        "edms.confidential"
+        "edms.confidential",
+        "workflow.view_all",
+        "correspondence.view"
       ]
     }
   ],

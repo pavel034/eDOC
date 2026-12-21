@@ -2,7 +2,7 @@ import { AutoComplete, Avatar, Badge, Button, Dropdown, Empty, Grid, Layout, Lis
 import {
   ApartmentOutlined, AppstoreOutlined, AuditOutlined, BankOutlined, BarChartOutlined, BellOutlined, CloudUploadOutlined, ContainerOutlined, DashboardOutlined,
   EditOutlined, FileDoneOutlined, FolderOpenOutlined, IdcardOutlined, InboxOutlined, KeyOutlined, LockOutlined, LogoutOutlined, MenuFoldOutlined,
-  MenuUnfoldOutlined, NotificationOutlined, PlusOutlined, SafetyCertificateOutlined, SearchOutlined, SettingOutlined, ShopOutlined, TeamOutlined, UserOutlined,
+  MailOutlined, MenuUnfoldOutlined, NotificationOutlined, SendOutlined, PlusOutlined, SafetyCertificateOutlined, SearchOutlined, SettingOutlined, ShopOutlined, TeamOutlined, UserOutlined,
 } from '@ant-design/icons';
 import { useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -112,6 +112,7 @@ export function AppLayout() {
   const access: Item[] = [
     ...opt(can('users.view'), { key: '/users', icon: <UserOutlined />, label: 'Users' }),
     ...opt(can('groups.view'), { key: '/groups', icon: <TeamOutlined />, label: 'Roles and rights' }),
+    ...opt(can('users.view'), { key: '/organisation', icon: <ApartmentOutlined />, label: 'Organisation' }),
   ];
   const system: Item[] = [
     ...opt(can('settings.view'), { key: '/settings', icon: <SettingOutlined />, label: 'Settings' }),
@@ -120,10 +121,15 @@ export function AppLayout() {
     ...opt(can('system.check'), { key: '/system', icon: <SafetyCertificateOutlined />, label: 'System check' }),
   ];
   const docs = can('edms.view');
+  const { data: wf } = useQuery({ queryKey: ['wf', 'counts'], queryFn: () => api<{ my_tasks: number }>('/workflow/counts'), refetchInterval: 60_000 });
+  const wfCount = wf?.my_tasks ?? 0;
   const items: Item[] = [
     ...opt(can('dashboard.view') || docs, { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' }),
     ...opt(docs, { key: '/workspace', icon: <InboxOutlined />, label: 'My Workspace' }),
     ...opt(docs, { key: '/repository', icon: <FolderOpenOutlined />, label: 'Document Repository' }),
+    ...opt(can('correspondence.view'), { key: '/correspondence/in', icon: <MailOutlined />, label: 'Incoming Correspondence' }),
+    ...opt(can('correspondence.view'), { key: '/correspondence/out', icon: <SendOutlined />, label: 'Outgoing Correspondence' }),
+    { key: '/workflow', icon: <AuditOutlined />, label: <span>Workflow & Approvals{wfCount ? <Badge count={wfCount} size="small" color="#B4CF66" style={{ marginLeft: 8, color: '#0f4a3f' }} /> : null}</span> },
     ...opt(docs, { key: '/departments', icon: <ApartmentOutlined />, label: 'Departmental Documents' }),
     ...opt(docs, { key: '/branches', icon: <ShopOutlined />, label: 'Branch Documents' }),
     ...opt(docs, { key: '/circulars', icon: <NotificationOutlined />, label: 'Circulars & Notifications' }),
@@ -135,7 +141,7 @@ export function AppLayout() {
     ...opt(system.length, { key: 'system-settings', icon: <SettingOutlined />, label: 'System Settings', children: system }),
   ];
 
-  const sections = ['/repository', '/customers', '/sanctions', '/documentation', '/vault', '/setup'];
+  const sections = ['/correspondence/in', '/correspondence/out', '/repository', '/customers', '/sanctions', '/documentation', '/vault', '/setup'];
   const selected = sections.find((p) => location.pathname.startsWith(p)) === '/setup' ? location.pathname : (sections.find((p) => location.pathname.startsWith(p)) ?? location.pathname);
   const parentOf = (path: string) => {
     if (credit.some((i) => path.startsWith(i.key))) return 'credit';
@@ -155,6 +161,9 @@ export function AppLayout() {
   const quick = [
     ...opt(can('edms.upload'), { key: '/repository?upload=1', icon: <CloudUploadOutlined />, label: 'Upload documents' }),
     ...opt(docs, { key: '/repository', icon: <SearchOutlined />, label: 'Search the repository' }),
+    ...opt(can('correspondence.register'), { key: '/correspondence/in?new=1', icon: <MailOutlined />, label: 'Register incoming letter' }),
+    ...opt(can('correspondence.register'), { key: '/correspondence/out?new=1', icon: <SendOutlined />, label: 'Draft outgoing letter' }),
+    { key: '/workflow', icon: <AuditOutlined />, label: 'My approvals' },
     ...opt(can('customers.maker'), { key: '/customers', icon: <IdcardOutlined />, label: 'Customers' }),
     ...opt(can('vault.view'), { key: '/vault', icon: <LockOutlined />, label: 'Vault' }),
   ];

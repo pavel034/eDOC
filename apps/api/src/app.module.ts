@@ -40,16 +40,20 @@ import { SystemService } from './system/system.service';
 import { EdmsController, InboxController } from './edms/edms.controller';
 import { EdmsService } from './edms/edms.service';
 import { InboxService } from './edms/inbox.service';
+import { WorkflowController } from './workflow/workflow.controller';
+import { WorkflowService } from './workflow/workflow.service';
+import { CorrespondenceController } from './correspondence/correspondence.controller';
+import { CorrespondenceService } from './correspondence/correspondence.service';
 
 @Module({
   imports: [DbModule, JwtModule.register({ secret: config.jwtSecret })],
   controllers: [
     HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController, CustomersController, SanctionsController,
-    DocumentationController, SscController, VaultController, MonitoringController, SystemController, EdmsController, InboxController,
+    DocumentationController, SscController, VaultController, MonitoringController, SystemController, EdmsController, InboxController, WorkflowController, CorrespondenceController,
   ],
   providers: [
     AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, SanctionsService, DocumentationService, SscService, VaultService,
-    ExpiryService, DashboardService, ReportsService, RemindersService, SystemService, EdmsService, InboxService, cbsProvider,
+    ExpiryService, DashboardService, ReportsService, RemindersService, SystemService, EdmsService, InboxService, WorkflowService, CorrespondenceService, cbsProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })
