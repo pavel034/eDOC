@@ -223,8 +223,8 @@ export function DocumentationDetailPage() {
     const current = (form.getFieldValue('items') ?? []) as DocItem[];
     const used = new Set(current.map((i) => i.document_title_id));
     const picked = carryOptions.flatMap((d) => d.items).filter((i) => carryPick.includes(i.id));
-    const skipped = picked.filter((i) => used.has(i.document_title_id));
-    const added = picked.filter((i) => !used.has(i.document_title_id)).map((i) => ({
+    const skipped = picked.filter((i) => used.has(i.document_title_id) || !used.add(i.document_title_id));
+    const added = picked.filter((i) => !skipped.includes(i)).map((i) => ({
       key: newKey('d'), document_title_id: i.document_title_id, section: i.section === 'borrower' ? 'borrower' as const : 'general' as const, section_ref: null,
       mandatory: i.mandatory, facility_keys: doc.facilities.map((f) => f.key),
       status: i.status, obtained_date: i.obtained_date, expiry_date: i.expiry_date, deferred_until: i.deferred_until, remarks: i.remarks,
@@ -239,12 +239,18 @@ export function DocumentationDetailPage() {
 
   const addMissing = async () => {
     try {
-      const lines = await api<Array<Omit<DocItem, 'key' | 'sub_items' | 'carried_from_item_id'>>>(`/documentation/${id}/missing-policy-lines`);
-      if (!lines.length) { message.info('Every document the CRM policy asks for is already on the checklist.'); return; }
-      const current = (form.getFieldValue('items') ?? []) as DocItem[];
+      const { add: lines, move } = await api<{
+        add: Array<Omit<DocItem, 'key' | 'sub_items' | 'carried_from_item_id'>>;
+        move: Array<{ key: string; section: DocSection; section_ref: string | null; facility_keys: string[] }>;
+      }>(`/documentation/${id}/missing-policy-lines`);
+      if (!lines.length && !move.length) { message.info('Every document the CRM policy asks for is already on the checklist.'); return; }
+      const current = ((form.getFieldValue('items') ?? []) as DocItem[]).map((i) => {
+        const m = move.find((x) => x.key === i.key);
+        return m ? { ...i, section: m.section, section_ref: m.section_ref, facility_keys: m.facility_keys } : i;
+      });
       const added = lines.map((l) => ({ ...l, key: newKey('d'), status: 'pending' as DocStatus, sub_items: [], carried_from_item_id: null }));
       form.setFieldValue('items', grouped([...current, ...added], doc));
-      message.success(`${added.length} policy document(s) added as pending. Review them and save; a checker then verifies the change.`);
+      message.success(`${added.length} policy document(s) added as pending${move.length ? ` and ${move.length} existing line(s) moved under their facility or collateral` : ''}. Review and save; a checker then verifies the change.`);
     } catch (e) {
       onError(e as Error);
     }
@@ -262,12 +268,35 @@ export function DocumentationDetailPage() {
     form.setFieldValue(['items', name, 'section'], section);
     form.setFieldValue(['items', name, 'section_ref'], ref ?? null);
     if (section === 'facility' && ref) form.setFieldValue(['items', name, 'facility_keys'], [ref]);
+    form.setFieldValue('items', grouped(form.getFieldValue('items') ?? [], doc));
   };
+  // Every facility and collateral gets a heading, even when the policy lists nothing for it (e.g. LC).
+  const allParts = ['general', 'borrower', ...doc.facilities.map((f) => `facility:${f.key}`), ...doc.securities.map((x) => `security:${x.key}`)];
+  const usedParts = new Set(watched.map((w) => partOf(w)));
+
 
   const checklist = (
     <Form form={form} layout="vertical" disabled={!editing} onFinish={(v) => save.mutate(v)}>
       <Form.List name="items">
-        {(fields, { add, remove: del }) => (
+        {(fields, { add, remove: del }) => {
+          // Every facility and collateral gets a heading, even when the policy lists nothing for it (e.g. LC).
+          const emptyParts = (from: number, to: number, at: number) => allParts.slice(from, to)
+            .filter((p) => p !== 'general' && p !== 'borrower' && !usedParts.has(p))
+            .map((p) => (
+              <div key={`empty-${p}`} style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0 8px', padding: '6px 10px', background: '#F5F7F8', borderLeft: '4px solid #B4CF66', borderRadius: 4 }}>
+                <Typography.Text strong>{partLabel(p)}</Typography.Text>
+                <Typography.Text type="secondary">No documents for this yet. Use "Add missing policy documents", or add what the bank requires where the policy has no list.</Typography.Text>
+                {editing && (
+                  <Button size="small" type="link" icon={<PlusOutlined />} style={{ marginLeft: 'auto' }}
+                    onClick={() => add({
+                      key: newKey('d'), status: 'pending', mandatory: true, sub_items: [], section: p.split(':')[0], section_ref: p.split(':')[1],
+                      facility_keys: p.startsWith('facility:') ? [p.split(':')[1]] : doc.facilities.filter((x) => !x.is_inner).map((x) => x.key),
+                    }, at)}>Add here</Button>
+                )}
+              </div>
+            ));
+          let shownUpTo = 0;
+          return (
           <>
             {fields.map((f, i) => {
               const w = watched[i] ?? {};
@@ -276,12 +305,18 @@ export function DocumentationDetailPage() {
               const stats = firstOfPart ? groupStats(part) : null;
               let lastOfPart = i;
               while (lastOfPart + 1 < fields.length && partOf(watched[lastOfPart + 1] ?? {}) === part) lastOfPart++;
+              let before: React.ReactNode[] = [];
+              if (firstOfPart) {
+                const idx = allParts.indexOf(part);
+                if (idx >= shownUpTo) { before = emptyParts(shownUpTo, idx, i); shownUpTo = idx + 1; }
+              }
               const title = titleById.get(w.document_title_id as number);
               const subs = (w.sub_items ?? []) as Array<Partial<DocItem>>;
               const status = subs.length ? rolled(subs as never) : (w.status as DocStatus);
               const k = w.key as string;
               return (
                 <div key={f.key}>
+                {before}
                 {firstOfPart && stats && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: i === 0 ? '0 0 8px' : '18px 0 8px', padding: '6px 10px', background: '#F5F7F8', borderLeft: '4px solid #146152', borderRadius: 4 }}>
                     <Typography.Text strong>{partLabel(part)}</Typography.Text>
@@ -302,7 +337,7 @@ export function DocumentationDetailPage() {
                   <Form.Item name={[f.name, 'section']} hidden><Input /></Form.Item>
                   <Form.Item name={[f.name, 'section_ref']} hidden><Input /></Form.Item>
                   <Row gutter={10} align="top">
-                    <Col flex="28px" style={{ paddingTop: 32 }}><Typography.Text strong>{i + 1}.</Typography.Text></Col>
+                    <Col flex="40px" style={{ paddingTop: 32, whiteSpace: 'nowrap' }}><Typography.Text strong>{i + 1}.</Typography.Text></Col>
                     <Col span={7}>
                       <Form.Item name={[f.name, 'document_title_id']} label={<Space size={4}>Document {w.carried_from_item_id ? <Tag color="cyan" style={{ marginLeft: 4 }}><RollbackOutlined /> carried forward</Tag> : null}</Space>} rules={[{ required: true }]}>
                         <Select showSearch={{ optionFilterProp: 'label' }} options={titles.map((t) => ({ value: t.id, label: t.name as string }))} />
@@ -373,6 +408,7 @@ export function DocumentationDetailPage() {
                 </div>
               );
             })}
+            {emptyParts(shownUpTo, allParts.length, fields.length)}
             {fields.length === 0 && <Empty description="No document lines yet" />}
             {editing && (
               <Space>
@@ -388,7 +424,8 @@ export function DocumentationDetailPage() {
               </Space>
             )}
           </>
-        )}
+          );
+        }}
       </Form.List>
       <Form.Item name="remarks" label="Checklist remarks" style={{ marginTop: 16 }}><Input.TextArea rows={2} /></Form.Item>
     </Form>

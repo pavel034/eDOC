@@ -487,15 +487,49 @@ export class DocumentationService {
   async missingPolicyLines(ctx: RequestContext, id: number) {
     const row = await this.findVisible(ctx, id);
     const current = row.pending ? (row.pending as DocAggregate) : await this.loadAggregate(this.knex, row);
-    const suggested = await this.knex.transaction(async (trx) => {
-      const lines = await this.linesFromTemplates(trx, await this.templatesFor(trx, row.sanction_id as number, row.customer_id as number, await this.template(trx, (row.checklist_template_id as number | null) ?? null)));
-      return lines;
-    }, { readOnly: true });
-    const have = new Set(current.items.map((i) => `${i.document_title_id}|${i.section ?? 'general'}|${i.section_ref ?? ''}`));
-    const haveTitle = new Set(current.items.filter((i) => !i.section || i.section === 'general' || i.section === 'borrower').map((i) => i.document_title_id));
-    return suggested
-      .filter((l) => !have.has(`${l.document_title_id}|${l.section}|${l.section_ref ?? ''}`) && !haveTitle.has(l.document_title_id))
-      .map(({ key: _key, ...l }) => l);
+    const policy = await this.knex.transaction(async (trx) =>
+      this.linesFromTemplates(trx, await this.templatesFor(trx, row.sanction_id as number, row.customer_id as number, await this.template(trx, (row.checklist_template_id as number | null) ?? null))),
+    { readOnly: true });
+    const part = (i: { document_title_id: number; section?: string | null; section_ref?: string | null }) => `${i.document_title_id}|${i.section ?? 'general'}|${i.section_ref ?? ''}`;
+    const isTop = (s?: string | null) => !s || s === 'general' || s === 'borrower';
+    const have = new Set(current.items.map(part));
+    const policyTop = new Set(policy.filter((l) => isTop(l.section)).map((l) => l.document_title_id));
+    // Lines made before the groups existed sit under General. Where the policy wants that document under a facility or
+    // collateral, the existing line moves to the first one that lacks it, keeping its status and files; the rest get new lines.
+    const movable = current.items.filter((i) => isTop(i.section) && !policyTop.has(i.document_title_id));
+    const move: Array<{ key: string; section: DocSection; section_ref: string | null; facility_keys: string[] }> = [];
+    const add: Array<Omit<DocItemDto, 'key'>> = [];
+    for (const { key: _key, ...l } of policy) {
+      if (have.has(part(l))) continue;
+      if (isTop(l.section)) {
+        if (current.items.some((i) => i.document_title_id === l.document_title_id)) continue;
+        add.push(l);
+        continue;
+      }
+      const old = movable.findIndex((i) => i.document_title_id === l.document_title_id);
+      if (old >= 0) {
+        const [line] = movable.splice(old, 1);
+        move.push({ key: line.key, section: l.section!, section_ref: l.section_ref ?? null, facility_keys: l.facility_keys });
+      } else {
+        add.push(l);
+      }
+    }
+    return { add, move };
+  }
+
+  /** Pairs each facility and collateral of an earlier sanction with one of the same type on the new sanction, in order. */
+  private async carryRefMap(trx: Knex.Transaction, fromSanction: number, toSanction: number) {
+    const map = new Map<string, string>();
+    for (const [kind, table, typeCol] of [['facility', 'facility', 'facility_type_id'], ['security', 'security', 'security_type_id']] as const) {
+      const from = await trx(table).where({ sanction_id: fromSanction }).orderBy(['sort_order', 'id']).select('key', typeCol);
+      const to = await trx(table).where({ sanction_id: toSanction }).orderBy(['sort_order', 'id']).select('key', typeCol);
+      const used = new Set<string>();
+      for (const f of from) {
+        const match = to.find((t) => t[typeCol] === f[typeCol] && !used.has(t.key));
+        if (match) { used.add(match.key); map.set(`${kind}:${f.key}`, match.key); }
+      }
+    }
+    return map;
   }
 
   async create(ctx: RequestContext, dto: CreateDocumentationDto) {
@@ -514,15 +548,24 @@ export class DocumentationService {
         if (src.customer_id !== sanction.customer_id || !src.verified_at) throw new BadRequestException('You can only carry forward a verified checklist of the same customer');
         const srcAgg = await this.loadAggregate(trx, src);
         const srcItems = await trx('doc_item').where({ documentation_id: src.id }).whereNull('parent_item_id');
-        const securityKeys = new Set((await trx('security').where({ sanction_id: sanction.id })).map((x) => x.key as string));
-        items = srcAgg.items.map((it) => ({
-          ...it,
-          // a facility or collateral of the earlier sanction is not on this one: the line moves to General
-          ...((it.section === 'facility' && !facilityKeys.includes(it.section_ref)) || (it.section === 'security' && !securityKeys.has(it.section_ref ?? ''))
-            ? { section: 'general' as const, section_ref: null } : {}),
-          facility_keys: facilityKeys,
-          carried_from_item_id: srcItems.find((s) => s.key === it.key)!.id,
-        }));
+        const refMap = await this.carryRefMap(trx, src.sanction_id as number, sanction.id);
+        const rank: Record<string, number> = { obtained: 0, waived: 1, deferred: 2, inadequate: 3, pending: 4 };
+        const byPart = new Map<string, DocItemDto>();
+        for (const it of srcAgg.items) {
+          // a facility or collateral moves to the one of the same type on the new sanction; with none, the line goes to General
+          const ref = it.section === 'facility' || it.section === 'security' ? refMap.get(`${it.section}:${it.section_ref}`) ?? null : null;
+          const section: DocSection = ref ? it.section : it.section === 'borrower' ? 'borrower' : 'general';
+          const line: DocItemDto = {
+            ...it, section, section_ref: ref,
+            facility_keys: section === 'facility' && ref ? [ref] : facilityKeys,
+            carried_from_item_id: srcItems.find((s) => s.key === it.key)!.id,
+          };
+          const k = `${it.document_title_id}|${section}|${ref ?? ''}`;
+          const seen = byPart.get(k);
+          // the same document under two old facilities that both land in General: keep the one furthest along
+          if (!seen || rank[line.status] < rank[seen.status]) byPart.set(k, line);
+        }
+        items = [...byPart.values()];
         templateId = srcAgg.checklist_template_id ?? templateId;
         carriedFrom = src.id;
       } else {

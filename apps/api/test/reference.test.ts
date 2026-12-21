@@ -41,14 +41,19 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     await env.http().post(`/api/customers/${c.body.id}/submit`).set(auth(rm));
     await env.http().post(`/api/customers/${c.body.id}/verify`).set(auth(manager));
     const id = async (table: string, code: string) => (await env.knex(table).where({ code }).first()).id;
-    const sanction = async (ref: string) => {
+    const sanction = async (ref: string, renewal = false) => {
+      const land = await id('security_type', 'LAND_BUILDING');
       const s = await env.http().post('/api/sanctions').set(auth(rm)).send({
-        customer_id: c.body.id, proposal_type: 'new', sanction_ref: ref, sanction_date: '2026-12-01',
-        facilities: [{ key: 'f1', facility_type_id: await id('facility_type', 'CC_HYP'), limit_amount: 10_000_000 }, { key: 'f2', facility_type_id: await id('facility_type', 'TL'), limit_amount: 5_000_000 }],
-        securities: [
-          { key: 's1', security_type_id: await id('security_type', 'LAND_BUILDING'), charge_type: 'registered_mortgage', description: 'Land at Gulshan', facility_keys: ['f2'] },
-          { key: 's2', security_type_id: await id('security_type', 'LAND_BUILDING'), charge_type: 'registered_mortgage', description: 'Land at Savar', facility_keys: ['f1'] },
-        ],
+        customer_id: c.body.id, proposal_type: renewal ? 'renewal' : 'new', sanction_ref: ref, sanction_date: '2026-12-01',
+        facilities: renewal
+          ? [{ key: 'f1', facility_type_id: await id('facility_type', 'CC_HYP'), limit_amount: 12_000_000 }]
+          : [{ key: 'f1', facility_type_id: await id('facility_type', 'CC_HYP'), limit_amount: 10_000_000 }, { key: 'f2', facility_type_id: await id('facility_type', 'TL'), limit_amount: 5_000_000 }],
+        securities: renewal
+          ? [{ key: 's1', security_type_id: land, charge_type: 'registered_mortgage', description: 'Land at Gulshan', facility_keys: ['f1'] }]
+          : [
+            { key: 's1', security_type_id: land, charge_type: 'registered_mortgage', description: 'Land at Gulshan', facility_keys: ['f2'] },
+            { key: 's2', security_type_id: land, charge_type: 'registered_mortgage', description: 'Land at Savar', facility_keys: ['f1'] },
+          ],
       });
       assert.equal(s.status, 201, JSON.stringify(s.body));
       await env.http().post(`/api/sanctions/${s.body.id}/submit`).set(auth(rm));
@@ -77,19 +82,39 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     assert.ok(items.length > 50);
 
     const none = await env.http().get(`/api/documentation/${d.body.id}/missing-policy-lines`).set(auth(rm));
-    assert.deepEqual(none.body, [], 'a new checklist has every policy document');
+    assert.deepEqual(none.body, { add: [], move: [] }, 'a new checklist has every policy document');
 
-    // a checklist made before the templates existed can be brought up to date
+    // renewal: carry the whole checklist forward; documents of each facility and collateral follow the one of the same type
+    await env.http().post(`/api/documentation/${d.body.id}/submit`).set(auth(rm)).send({ version: d.body.version });
+    const v = await env.http().post(`/api/documentation/${d.body.id}/verify`).set(auth(manager)).send({ version: d.body.version + 1 });
+    assert.equal(v.status, 201, JSON.stringify(v.body));
+    const renewal = await sanction('SBAC/ANX/3', true);
+    const carried = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: renewal, carry_from_documentation_id: d.body.id });
+    assert.equal(carried.status, 201, JSON.stringify(carried.body));
+    const citems = carried.body.live.items as Line[];
+    const cfind = (code: string, section: string, ref: string | null = null) => citems.filter((i) => titles[i.document_title_id] === code && i.section === section && i.section_ref === ref);
+    assert.equal(cfind('MORTGAGE_DEED', 'security', 's1').length, 1, 'the land on the renewal keeps its mortgage deed');
+    assert.equal(cfind('MORTGAGE_DEED', 'general').length, 1, 'the second land is not on the renewal, so its deed moves to General once');
+    assert.equal(cfind('ANX_B7_1', 'facility', 'f2').length, 0, 'no term loan on the renewal');
+
+    // a checklist made before the groups existed: the policy fills in what is missing and moves General lines to their collateral
     await env.knex('setting').where({ key: 'checklist.auto_templates' }).update({ value: JSON.stringify(false) });
     const old = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await sanction('SBAC/ANX/2') });
     await env.knex('setting').where({ key: 'checklist.auto_templates' }).update({ value: JSON.stringify(true) });
+    const deed = (await env.knex('document_title').where({ code: 'MORTGAGE_DEED' }).first()).id;
+    const first = await env.http().put(`/api/documentation/${old.body.id}`).set(auth(rm))
+      .send({ version: old.body.version, items: [{ key: 'old1', document_title_id: deed, facility_keys: ['f1', 'f2'], status: 'obtained', obtained_date: '2026-12-01', mandatory: true, sub_items: [] }] });
+    assert.equal(first.status, 200, JSON.stringify(first.body));
     const missing = await env.http().get(`/api/documentation/${old.body.id}/missing-policy-lines`).set(auth(rm));
     assert.equal(missing.status, 200);
-    assert.equal(missing.body.length, old.body.live.items.length === 0 ? items.length : missing.body.length);
-    assert.ok(missing.body.some((l: Line) => l.section === 'security' && l.section_ref === 's2'));
-    const saved = await env.http().put(`/api/documentation/${old.body.id}`).set(auth(rm))
-      .send({ version: old.body.version, items: [...old.body.live.items, ...missing.body.map((l: Line, n: number) => ({ ...l, key: `m${n}`, status: 'pending', sub_items: [] }))] });
+    assert.deepEqual(missing.body.move, [{ key: 'old1', section: 'security', section_ref: 's1', facility_keys: ['f2'] }], 'the existing deed moves to the first land');
+    assert.ok(missing.body.add.some((l: Line) => titles[l.document_title_id] === 'MORTGAGE_DEED' && l.section_ref === 's2'), 'the second land gets its own deed');
+    const lines = [
+      ...first.body.live.items.map((i: Line & { key: string }) => ({ ...i, ...(missing.body.move.find((m: { key: string }) => m.key === i.key) ?? {}) })),
+      ...missing.body.add.map((l: Line, n: number) => ({ ...l, key: `m${n}`, status: 'pending', sub_items: [] })),
+    ];
+    const saved = await env.http().put(`/api/documentation/${old.body.id}`).set(auth(rm)).send({ version: first.body.version, items: lines });
     assert.equal(saved.status, 200, JSON.stringify(saved.body));
-    assert.deepEqual((await env.http().get(`/api/documentation/${old.body.id}/missing-policy-lines`).set(auth(rm))).body, []);
+    assert.deepEqual((await env.http().get(`/api/documentation/${old.body.id}/missing-policy-lines`).set(auth(rm))).body, { add: [], move: [] });
   });
 });
