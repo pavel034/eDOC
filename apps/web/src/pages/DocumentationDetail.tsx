@@ -613,7 +613,7 @@ export function DocumentationDetailPage() {
 /** The Documentation tab on a sanction: the checklist summary, or the way to start one. */
 export function SanctionDocumentationTab({ sanctionId, verified, closed, templateId }: { sanctionId: number; verified: boolean; closed: boolean; templateId: number | null }) {
   const { can } = useAuth();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [form] = Form.useForm();
@@ -628,8 +628,18 @@ export function SanctionDocumentationTab({ sanctionId, verified, closed, templat
     queryFn: () => api<Array<{ id: number; sanction_no: string; sanction_ref: string; sanction_date: string }>>(`/documentation/carry-forward/${sanctionId}`),
   });
   const create = useMutation({
-    mutationFn: (v: { checklist_template_id?: number; carry_from_documentation_id?: number }) => api<Documentation>('/documentation', { body: { sanction_id: sanctionId, ...v } }),
-    onSuccess: (d) => { qc.invalidateQueries({ queryKey: ['documentation'] }); message.success('Checklist prepared'); navigate(`/documentation/${d.id}`); },
+    mutationFn: (v: { checklist_template_id?: number; carry_from_documentation_id?: number }) =>
+      api<Documentation & { carry_left_out?: string[] }>('/documentation', { body: { sanction_id: sanctionId, ...v } }),
+    onSuccess: (d) => {
+      qc.invalidateQueries({ queryKey: ['documentation'] });
+      if (d.carry_left_out?.length) {
+        modal.warning({
+          title: 'Checklist prepared. Some documents were not carried forward',
+          content: <>These belong to a facility or property that is not on this sanction, or could not be matched to one (same deed no., or same description and location). They stay on the earlier checklist; add them here if they still apply.<ul style={{ marginTop: 8 }}>{d.carry_left_out.map((x, n) => <li key={n}>{x}</li>)}</ul></>,
+        });
+      } else message.success('Checklist prepared');
+      navigate(`/documentation/${d.id}`);
+    },
     onError: (e: Error) => message.error(e.message),
   });
   if (!can('documentation.view')) return <Alert type="info" title="You do not have access to documentation" />;

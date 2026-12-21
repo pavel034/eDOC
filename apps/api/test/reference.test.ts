@@ -41,15 +41,15 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     await env.http().post(`/api/customers/${c.body.id}/submit`).set(auth(rm));
     await env.http().post(`/api/customers/${c.body.id}/verify`).set(auth(manager));
     const id = async (table: string, code: string) => (await env.knex(table).where({ code }).first()).id;
-    const sanction = async (ref: string, renewal = false) => {
+    const sanction = async (ref: string, renewal = false, template?: number, keepLand = 'Land at Gulshan') => {
       const land = await id('security_type', 'LAND_BUILDING');
       const s = await env.http().post('/api/sanctions').set(auth(rm)).send({
-        customer_id: c.body.id, proposal_type: renewal ? 'renewal' : 'new', sanction_ref: ref, sanction_date: '2026-12-01',
+        customer_id: c.body.id, proposal_type: renewal ? 'renewal' : 'new', sanction_ref: ref, checklist_template_id: template, sanction_date: '2026-12-01',
         facilities: renewal
           ? [{ key: 'f1', facility_type_id: await id('facility_type', 'CC_HYP'), limit_amount: 12_000_000 }]
           : [{ key: 'f1', facility_type_id: await id('facility_type', 'CC_HYP'), limit_amount: 10_000_000 }, { key: 'f2', facility_type_id: await id('facility_type', 'TL'), limit_amount: 5_000_000 }],
         securities: renewal
-          ? [{ key: 's1', security_type_id: land, charge_type: 'registered_mortgage', description: 'Land at Gulshan', facility_keys: ['f1'] }]
+          ? [{ key: 's1', security_type_id: land, charge_type: 'registered_mortgage', description: keepLand, facility_keys: ['f1'] }]
           : [
             { key: 's1', security_type_id: land, charge_type: 'registered_mortgage', description: 'Land at Gulshan', facility_keys: ['f2'] },
             { key: 's2', security_type_id: land, charge_type: 'registered_mortgage', description: 'Land at Savar', facility_keys: ['f1'] },
@@ -94,7 +94,24 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     const citems = carried.body.live.items as Line[];
     const cfind = (code: string, section: string, ref: string | null = null) => citems.filter((i) => titles[i.document_title_id] === code && i.section === section && i.section_ref === ref);
     assert.equal(cfind('MORTGAGE_DEED', 'security', 's1').length, 1, 'the land on the renewal keeps its mortgage deed');
-    assert.equal(cfind('MORTGAGE_DEED', 'general').length, 1, 'the second land is not on the renewal, so its deed moves to General once');
+    assert.equal(cfind('MORTGAGE_DEED', 'general').length, 0, 'a deed is never moved to General or to another property');
+    assert.ok(carried.body.carry_left_out.some((x: string) => /Land at Savar/.test(x)), 'the maker is told what was left out');
+    const oldLines = await env.knex('doc_item').where({ documentation_id: d.body.id }).whereNull('parent_item_id');
+    const oldDeed = (ref: string) => oldLines.find((l) => l.document_title_id === find('MORTGAGE_DEED', 'security', ref)[0].document_title_id && l.section_ref === ref).id;
+    assert.equal((await env.knex('doc_item').where({ documentation_id: carried.body.id, section: 'security', section_ref: 's1', document_title_id: find('MORTGAGE_DEED', 'security', 's1')[0].document_title_id }).first()).carried_from_item_id, oldDeed('s1'));
+    // renewal keeping only the other land, under a different key: matched by property, not by order
+    const renewal2 = await sanction('SBAC/ANX/5', true, undefined, 'Land at  SAVAR');
+    const carried2 = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: renewal2, carry_from_documentation_id: d.body.id });
+    assert.equal(carried2.status, 201, JSON.stringify(carried2.body));
+    assert.equal((await env.knex('doc_item').where({ documentation_id: carried2.body.id, section: 'security', section_ref: 's1', document_title_id: find('MORTGAGE_DEED', 'security', 's1')[0].document_title_id }).first()).carried_from_item_id, oldDeed('s2'), 'Savar deed goes to Savar');
+    assert.ok(carried2.body.carry_left_out.some((x: string) => /Land at Gulshan/.test(x)));
+
+    // a template picked on the sanction gives way: its mortgage deed goes under each property
+    const mortgageTpl = (await env.knex('checklist_template').where({ code: 'MORTGAGE' }).first()).id;
+    const withTpl = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await sanction('SBAC/ANX/4', false, mortgageTpl) });
+    assert.equal(withTpl.status, 201, JSON.stringify(withTpl.body));
+    const deeds = (withTpl.body.live.items as Line[]).filter((i) => titles[i.document_title_id] === 'MORTGAGE_DEED').map((i) => `${i.section}:${i.section_ref}`).sort();
+    assert.deepEqual(deeds, ['security:s1', 'security:s2']);
     assert.equal(cfind('ANX_B7_1', 'facility', 'f2').length, 0, 'no term loan on the renewal');
 
     // a checklist made before the groups existed: the policy fills in what is missing and moves General lines to their collateral

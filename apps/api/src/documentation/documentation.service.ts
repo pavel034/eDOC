@@ -30,7 +30,8 @@ export interface DocAggregate {
   items: DocItem[];
 }
 
-interface TemplatePart { template: Row; facilityKeys: string[]; section: DocSection; ref: string | null }
+/** yields: the template picked on the sanction gives way to facility and collateral templates for titles they also list. */
+interface TemplatePart { template: Row; facilityKeys: string[]; section: DocSection; ref: string | null; yields?: boolean }
 
 /** Lines that are done for SSC purposes. */
 const SATISFIED: DocStatus[] = ['obtained', 'waived'];
@@ -411,14 +412,24 @@ export class DocumentationService {
    */
   private async linesFromTemplates(trx: Knex.Transaction, parts: TemplatePart[]): Promise<DocItemDto[]> {
     const out: DocItemDto[] = [];
-    for (const { template, facilityKeys, section, ref } of parts) {
-      if (!facilityKeys.length) continue;
-      const lines = (Array.isArray(template.items) ? template.items : []) as Array<{ document_title_id?: number; title_code?: string; mandatory?: boolean }>;
+    const resolved: Array<TemplatePart & { lines: Array<{ title: Row; mandatory?: boolean }> }> = [];
+    for (const part of parts) {
+      if (!part.facilityKeys.length) continue;
+      const lines = (Array.isArray(part.template.items) ? part.template.items : []) as Array<{ document_title_id?: number; title_code?: string; mandatory?: boolean }>;
+      const found: Array<{ title: Row; mandatory?: boolean }> = [];
       for (const l of lines) {
         const title = l.document_title_id
           ? await trx('document_title').where({ id: l.document_title_id }).whereNotNull('verified_at').where('is_active', true).first()
           : await trx('document_title').where({ code: l.title_code }).whereNotNull('verified_at').where('is_active', true).first();
-        if (!title) continue;
+        if (title) found.push({ title, mandatory: l.mandatory });
+      }
+      resolved.push({ ...part, lines: found });
+    }
+    // e.g. the mortgage deed of a "Mortgage-backed facilities" template belongs under each mortgaged property
+    const specific = new Set(resolved.filter((p) => p.section === 'facility' || p.section === 'security').flatMap((p) => p.lines.map((l) => l.title.id)));
+    for (const { facilityKeys, section, ref, yields, lines } of resolved) {
+      for (const { title, ...l } of lines) {
+        if (yields && specific.has(title.id)) continue;
         // A document already asked for in General or Borrower covers the borrower once; facilities and collateral
         // add their keys to it instead of repeating it. Otherwise a title repeats once per facility or collateral.
         const same = out.find((o) => o.document_title_id === title.id && (o.section === 'general' || o.section === 'borrower'))
@@ -428,7 +439,7 @@ export class DocumentationService {
           same.mandatory = same.mandatory || (l.mandatory ?? true);
           continue;
         }
-        out.push({ key: `d${out.length + 1}`, document_title_id: title.id, section, section_ref: ref, mandatory: l.mandatory ?? true, facility_keys: [...facilityKeys], status: 'pending' });
+        out.push({ key: `d${out.length + 1}`, document_title_id: title.id as number, section, section_ref: ref, mandatory: l.mandatory ?? true, facility_keys: [...facilityKeys], status: 'pending' });
       }
     }
     const order: Record<string, number> = { general: 0, borrower: 1, facility: 2, security: 3 };
@@ -450,7 +461,7 @@ export class DocumentationService {
     const all = facilities.map((f) => f.key as string);
     const main = facilities.filter((f) => !f.parent_facility_id).map((f) => f.key as string);
     const parts: TemplatePart[] = [];
-    if (picked) parts.push({ template: picked, facilityKeys: all, section: 'general', ref: null });
+    if (picked) parts.push({ template: picked, facilityKeys: all, section: 'general', ref: null, yields: true });
     const auto = await trx('setting').where({ key: 'checklist.auto_templates' }).first();
     if (auto && auto.value === false) return parts;
     const customer = await trx('customer').where({ id: customerId }).first('customer_type');
@@ -517,22 +528,38 @@ export class DocumentationService {
     return { add, move };
   }
 
-  /** Pairs each facility and collateral of an earlier sanction with one of the same type on the new sanction, in order. */
+  /**
+   * Pairs facilities and collateral of an earlier sanction with those of the new one. A facility pairs with one of the
+   * same type. A collateral pairs only when it is clearly the same property: same type and the same deed number, or
+   * the same description and location. Map keys are `facility:<key>` / `security:<key>`, plus `label:...` for names.
+   */
   private async carryRefMap(trx: Knex.Transaction, fromSanction: number, toSanction: number) {
-    const map = new Map<string, string>();
-    for (const [kind, table, typeCol] of [['facility', 'facility', 'facility_type_id'], ['security', 'security', 'security_type_id']] as const) {
-      const from = await trx(table).where({ sanction_id: fromSanction }).orderBy(['sort_order', 'id']).select('key', typeCol);
-      const to = await trx(table).where({ sanction_id: toSanction }).orderBy(['sort_order', 'id']).select('key', typeCol);
-      const used = new Set<string>();
-      for (const f of from) {
-        const match = to.find((t) => t[typeCol] === f[typeCol] && !used.has(t.key));
-        if (match) { used.add(match.key); map.set(`${kind}:${f.key}`, match.key); }
-      }
+    const map = new Map<string, { key: string }>();
+    const norm = (v: unknown) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const fFrom = await trx('facility as f').join('facility_type as t', 't.id', 'f.facility_type_id').where('f.sanction_id', fromSanction).orderBy(['f.sort_order', 'f.id']).select('f.key', 'f.facility_type_id', 't.name');
+    const fTo = await trx('facility').where({ sanction_id: toSanction }).orderBy(['sort_order', 'id']).select('key', 'facility_type_id');
+    const usedF = new Set<string>();
+    for (const f of fFrom) {
+      map.set(`label:facility:${f.key}`, { key: f.name });
+      const m = fTo.find((t) => t.facility_type_id === f.facility_type_id && !usedF.has(t.key));
+      if (m) { usedF.add(m.key); map.set(`facility:${f.key}`, { key: m.key }); }
+    }
+    const sFrom = await trx('security').where({ sanction_id: fromSanction }).orderBy(['sort_order', 'id']);
+    const sTo = await trx('security').where({ sanction_id: toSanction }).orderBy(['sort_order', 'id']);
+    const usedS = new Set<string>();
+    for (const x of sFrom) {
+      map.set(`label:security:${x.key}`, { key: String(x.description) });
+      const same = (t: Row) => t.security_type_id === x.security_type_id && !usedS.has(t.key as string) && (
+        (norm(x.deed_no) !== '' && norm(x.deed_no) === norm(t.deed_no))
+        || (norm(x.description) === norm(t.description) && (norm(x.location) === '' || norm(t.location) === '' || norm(x.location) === norm(t.location))));
+      const m = sTo.find(same);
+      if (m) { usedS.add(m.key); map.set(`security:${x.key}`, { key: m.key }); }
     }
     return map;
   }
 
   async create(ctx: RequestContext, dto: CreateDocumentationDto) {
+    const leftOut: string[] = [];
     const id = await this.knex.transaction(async (trx) => {
       const sanction = await this.visibleSanction(ctx, dto.sanction_id, trx);
       if (!sanction.verified_at) throw new BadRequestException('Verify the sanction before preparing its checklist');
@@ -551,9 +578,15 @@ export class DocumentationService {
         const refMap = await this.carryRefMap(trx, src.sanction_id as number, sanction.id);
         const rank: Record<string, number> = { obtained: 0, waived: 1, deferred: 2, inadequate: 3, pending: 4 };
         const byPart = new Map<string, DocItemDto>();
+        const names = await this.titleNames(srcAgg.items.map((i) => i.document_title_id));
         for (const it of srcAgg.items) {
-          // a facility or collateral moves to the one of the same type on the new sanction; with none, the line goes to General
-          const ref = it.section === 'facility' || it.section === 'security' ? refMap.get(`${it.section}:${it.section_ref}`) ?? null : null;
+          const specific = it.section === 'facility' || it.section === 'security';
+          const ref = specific ? refMap.get(`${it.section}:${it.section_ref}`)?.key ?? null : null;
+          if (specific && !ref) {
+            // its facility or property is not on the new sanction (or can't be told apart): never carry it to another one
+            leftOut.push(`${names.get(it.document_title_id) ?? 'Document'} (${refMap.get(`label:${it.section}:${it.section_ref}`)?.key ?? it.section_ref})`);
+            continue;
+          }
           const section: DocSection = ref ? it.section : it.section === 'borrower' ? 'borrower' : 'general';
           const line: DocItemDto = {
             ...it, section, section_ref: ref,
@@ -580,7 +613,7 @@ export class DocumentationService {
       await this.audit.log(ctx, 'create', 'documentation', row.id, null, { sanction_id: sanction.id, carried_from: carriedFrom, ...agg }, trx);
       return row.id as number;
     });
-    return this.get(ctx, id);
+    return { ...(await this.get(ctx, id)), carry_left_out: leftOut };
   }
 
   async update(ctx: RequestContext, id: number, dto: DocumentationDto) {
