@@ -84,6 +84,12 @@ export class DocumentationController {
     return this.docs.get(ctx, id);
   }
 
+  @RequirePermissions('documentation.maker')
+  @Get(':id/missing-policy-lines')
+  missingPolicyLines(@Ctx() ctx: RequestContext, @Param('id', ParseIntPipe) id: number) {
+    return this.docs.missingPolicyLines(ctx, id);
+  }
+
   @RequirePermissions('documentation.view')
   @Get(':id/history')
   history(@Ctx() ctx: RequestContext, @Param('id', ParseIntPipe) id: number) {

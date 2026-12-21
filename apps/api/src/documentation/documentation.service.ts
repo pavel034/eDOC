@@ -8,7 +8,7 @@ import { config } from '../config';
 import { AuditService } from '../common/audit.service';
 import type { AuthUser, RequestContext } from '../common/auth-user';
 import { SettingsService } from '../settings/settings.service';
-import type { CreateDocumentationDto, DocItemDto, DocStatus, DocumentationDto } from './documentation.dto';
+import type { CreateDocumentationDto, DocItemDto, DocSection, DocStatus, DocumentationDto } from './documentation.dto';
 
 type Row = Record<string, unknown>;
 
@@ -18,6 +18,8 @@ export interface DocSubItem {
 }
 export interface DocItem extends Omit<DocSubItem, 'label'> {
   document_title_id: number;
+  section: DocSection;
+  section_ref: string | null;
   facility_keys: string[];
   carried_from_item_id: number | null;
   sub_items: DocSubItem[];
@@ -27,6 +29,8 @@ export interface DocAggregate {
   remarks: string | null;
   items: DocItem[];
 }
+
+interface TemplatePart { template: Row; facilityKeys: string[]; section: DocSection; ref: string | null }
 
 /** Lines that are done for SSC purposes. */
 const SATISFIED: DocStatus[] = ['obtained', 'waived'];
@@ -137,6 +141,8 @@ export class DocumentationService {
         return {
           ...base,
           document_title_id: i.document_title_id,
+          section: (i.section as DocSection) ?? 'general',
+          section_ref: (i.section_ref as string) ?? null,
           facility_keys: links.filter((l) => l.doc_item_id === i.id).map((l) => l.key).sort(),
           carried_from_item_id: i.carried_from_item_id ?? null,
           sub_items: items.filter((s) => s.parent_item_id === i.id).map(sub),
@@ -163,6 +169,8 @@ export class DocumentationService {
       .where('f.sanction_id', row.sanction_id)
       .orderBy(['f.sort_order', 'f.id'])
       .select('f.key', 'f.parent_facility_id', 'f.limit_amount', 'f.cbs_account_no', 't.name as type_name');
+    const securities = await this.knex('security as s').join('security_type as t', 't.id', 's.security_type_id')
+      .where('s.sanction_id', row.sanction_id).orderBy(['s.sort_order', 's.id']).select('s.key', 's.description', 't.name as type_name');
     const files = await this.knex('doc_file as df')
       .leftJoin('app_user as u', 'u.id', 'df.uploaded_by')
       .where('df.documentation_id', id)
@@ -187,6 +195,7 @@ export class DocumentationService {
       carried_from_documentation_id: row.carried_from_documentation_id,
       ...info,
       facilities: facilities.map((f) => ({ ...f, is_inner: !!f.parent_facility_id, parent_facility_id: undefined })),
+      securities,
       live,
       pending: row.pending,
       files,
@@ -230,20 +239,26 @@ export class DocumentationService {
   private async validate(trx: Knex.Transaction, sanctionId: number, customerId: number, dto: DocumentationDto, templateId: number | null): Promise<DocAggregate> {
     const fail = (m: string): never => { throw new BadRequestException(m); };
     const facilityKeys = new Set<string>((await trx('facility').where({ sanction_id: sanctionId }).select('key')).map((f) => f.key));
+    const securityKeys = new Set<string>((await trx('security').where({ sanction_id: sanctionId }).select('key')).map((f) => f.key));
     const keys = new Set<string>();
     const useKey = (k: string) => {
       if (keys.has(k)) fail(`Line key ${k} is used twice`);
       keys.add(k);
     };
-    const titlesSeen = new Set<number>();
+    const titlesSeen = new Set<string>();
     const items: DocItem[] = [];
     for (const it of dto.items) {
       useKey(it.key);
       const title = await trx('document_title').where({ id: it.document_title_id }).whereNotNull('verified_at').where('is_active', true).first();
       if (!title) fail('Unknown document title');
       const name = title.name as string;
-      if (titlesSeen.has(title.id)) fail(`${name} is on the checklist twice. Use sub-items for several copies.`);
-      titlesSeen.add(title.id);
+      const section: DocSection = it.section ?? 'general';
+      const ref = section === 'facility' || section === 'security' ? it.section_ref ?? null : null;
+      if (section === 'facility' && (!ref || !facilityKeys.has(ref))) fail(`${name}: choose which facility it is for`);
+      if (section === 'security' && (!ref || !securityKeys.has(ref))) fail(`${name}: choose which collateral it is for`);
+      const seen = `${title.id}|${section}|${ref ?? ''}`;
+      if (titlesSeen.has(seen)) fail(`${name} is twice in the same part of the checklist. Use sub-items for several copies.`);
+      titlesSeen.add(seen);
       if (!it.facility_keys.length) fail(`${name}: pick the facilities it covers`);
       for (const k of it.facility_keys) if (!facilityKeys.has(k)) fail(`${name}: refers to a facility that is not in this sanction`);
       if (it.carried_from_item_id) {
@@ -267,6 +282,7 @@ export class DocumentationService {
         ...base, ...rolled,
         ...(subItems.length ? { obtained_date: null, remarks: base.remarks } : {}),
         document_title_id: title.id,
+        section, section_ref: ref,
         facility_keys: [...new Set(it.facility_keys)].sort(),
         carried_from_item_id: it.carried_from_item_id ?? null,
         sub_items: subItems,
@@ -390,12 +406,12 @@ export class DocumentationService {
   }
 
   /**
-   * Builds checklist lines from templates. Lines may name a title by id or by code.
-   * Each template comes with the facilities its lines cover; a title in several templates becomes one line covering all of them.
+   * Turns templates into checklist lines, each labelled with the part of the CRM policy it comes from: general,
+   * borrower type, a facility, or a collateral.
    */
-  private async linesFromTemplates(trx: Knex.Transaction, parts: Array<{ template: Row; facilityKeys: string[] }>): Promise<DocItemDto[]> {
+  private async linesFromTemplates(trx: Knex.Transaction, parts: TemplatePart[]): Promise<DocItemDto[]> {
     const out: DocItemDto[] = [];
-    for (const { template, facilityKeys } of parts) {
+    for (const { template, facilityKeys, section, ref } of parts) {
       if (!facilityKeys.length) continue;
       const lines = (Array.isArray(template.items) ? template.items : []) as Array<{ document_title_id?: number; title_code?: string; mandatory?: boolean }>;
       for (const l of lines) {
@@ -403,54 +419,83 @@ export class DocumentationService {
           ? await trx('document_title').where({ id: l.document_title_id }).whereNotNull('verified_at').where('is_active', true).first()
           : await trx('document_title').where({ code: l.title_code }).whereNotNull('verified_at').where('is_active', true).first();
         if (!title) continue;
-        const same = out.find((o) => o.document_title_id === title.id);
+        // A document already asked for in General or Borrower covers the borrower once; facilities and collateral
+        // add their keys to it instead of repeating it. Otherwise a title repeats once per facility or collateral.
+        const same = out.find((o) => o.document_title_id === title.id && (o.section === 'general' || o.section === 'borrower'))
+          ?? out.find((o) => o.document_title_id === title.id && o.section === section && (o.section_ref ?? null) === ref);
         if (same) {
           same.facility_keys = [...new Set([...same.facility_keys, ...facilityKeys])];
           same.mandatory = same.mandatory || (l.mandatory ?? true);
           continue;
         }
-        out.push({ key: `d${out.length + 1}`, document_title_id: title.id, mandatory: l.mandatory ?? true, facility_keys: [...facilityKeys], status: 'pending' });
+        out.push({ key: `d${out.length + 1}`, document_title_id: title.id, section, section_ref: ref, mandatory: l.mandatory ?? true, facility_keys: [...facilityKeys], status: 'pending' });
       }
     }
-    return out;
+    const order: Record<string, number> = { general: 0, borrower: 1, facility: 2, security: 3 };
+    const refOrder = (x: DocItemDto) => parts.findIndex((p) => p.section === x.section && p.ref === (x.section_ref ?? null));
+    return out
+      .map((x, i) => ({ x, i }))
+      .sort((p, q) => order[p.x.section ?? 'general'] - order[q.x.section ?? 'general'] || refOrder(p.x) - refOrder(q.x) || p.i - q.i)
+      .map(({ x }, i) => ({ ...x, key: `d${i + 1}` }));
   }
 
   /**
-   * The templates for a new checklist: the one picked on the sanction (all facilities), then, unless switched off in
-   * Settings (checklist.auto_templates), every template that applies by itself: always, to the customer's type,
-   * to a facility type (those facilities) or to a security type (the facilities that security covers).
+   * The templates for a new checklist, as the CRM policy sets them out: the template picked on the sanction and the
+   * "always" templates (general), the borrower's type, each facility by its type, and each collateral by its type.
+   * Automatic templates can be switched off in Settings (checklist.auto_templates).
    */
-  private async templatesFor(trx: Knex.Transaction, sanctionId: number, customerId: number, picked: Row | null) {
+  private async templatesFor(trx: Knex.Transaction, sanctionId: number, customerId: number, picked: Row | null): Promise<TemplatePart[]> {
     const facilities = await trx('facility as f').join('facility_type as t', 't.id', 'f.facility_type_id')
       .where('f.sanction_id', sanctionId).orderBy(['f.sort_order', 'f.id']).select('f.key', 'f.parent_facility_id', 't.code');
     const all = facilities.map((f) => f.key as string);
     const main = facilities.filter((f) => !f.parent_facility_id).map((f) => f.key as string);
-    const parts: Array<{ template: Row; facilityKeys: string[] }> = [];
-    if (picked) parts.push({ template: picked, facilityKeys: all });
+    const parts: TemplatePart[] = [];
+    if (picked) parts.push({ template: picked, facilityKeys: all, section: 'general', ref: null });
     const auto = await trx('setting').where({ key: 'checklist.auto_templates' }).first();
     if (auto && auto.value === false) return parts;
     const customer = await trx('customer').where({ id: customerId }).first('customer_type');
-    const securities = await trx('security as s').join('security_type as t', 't.id', 's.security_type_id').where('s.sanction_id', sanctionId).select('s.id', 't.code');
+    const securities = await trx('security as s').join('security_type as t', 't.id', 's.security_type_id').where('s.sanction_id', sanctionId)
+      .orderBy(['s.sort_order', 's.id']).select('s.id', 's.key', 't.code');
     const links = securities.length
       ? await trx('security_facility as sf').join('facility as f', 'f.id', 'sf.facility_id').whereIn('sf.security_id', securities.map((s) => s.id)).select('sf.security_id', 'f.key as facility_key')
       : [];
     const templates = await trx('checklist_template').whereNotNull('verified_at').where('is_active', true).whereNot('applies_to', 'manual').orderBy('code');
-    const order = ['always', 'customer_type', 'facility_type', 'security_type'];
-    templates.sort((a, b) => order.indexOf(a.applies_to) - order.indexOf(b.applies_to));
-    for (const t of templates) {
-      if (picked && t.id === picked.id) continue;
-      const codes = (Array.isArray(t.applies_codes) ? t.applies_codes : []) as string[];
-      let keys: string[] = [];
-      if (t.applies_to === 'always') keys = main;
-      else if (t.applies_to === 'customer_type') keys = codes.includes(customer?.customer_type) ? main : [];
-      else if (t.applies_to === 'facility_type') keys = facilities.filter((f) => codes.includes(f.code)).map((f) => f.key as string);
-      else if (t.applies_to === 'security_type') {
-        const ids = securities.filter((s) => codes.includes(s.code)).map((s) => s.id);
-        keys = [...new Set(links.filter((l) => ids.includes(l.security_id)).map((l) => l.facility_key as string))];
+    const codesOf = (t: Row) => (Array.isArray(t.applies_codes) ? t.applies_codes : []) as string[];
+    const others = templates.filter((t) => !(picked && t.id === picked.id));
+    for (const t of others.filter((x) => x.applies_to === 'always')) parts.push({ template: t, facilityKeys: main, section: 'general', ref: null });
+    for (const t of others.filter((x) => x.applies_to === 'customer_type' && codesOf(x).includes(customer?.customer_type))) {
+      parts.push({ template: t, facilityKeys: main, section: 'borrower', ref: null });
+    }
+    for (const f of facilities) {
+      for (const t of others.filter((x) => x.applies_to === 'facility_type' && codesOf(x).includes(f.code))) parts.push({ template: t, facilityKeys: [f.key], section: 'facility', ref: f.key });
+    }
+    for (const sec of securities) {
+      const covered = [...new Set(links.filter((l) => l.security_id === sec.id).map((l) => l.facility_key as string))];
+      for (const t of others.filter((x) => x.applies_to === 'security_type' && codesOf(x).includes(sec.code))) {
+        // A collateral not yet linked to a facility still needs its documents: it then covers the main facilities.
+        parts.push({ template: t, facilityKeys: covered.length ? covered : main, section: 'security', ref: sec.key });
       }
-      if (keys.length) parts.push({ template: t, facilityKeys: keys });
     }
     return parts;
+  }
+
+  /**
+   * Policy documents (Annexure-1 templates) that this checklist does not have yet, for the sanction as it stands now.
+   * Used to bring checklists made before the templates were loaded up to date: the maker adds them and saves, and the
+   * checker verifies as usual. Nothing is saved here.
+   */
+  async missingPolicyLines(ctx: RequestContext, id: number) {
+    const row = await this.findVisible(ctx, id);
+    const current = row.pending ? (row.pending as DocAggregate) : await this.loadAggregate(this.knex, row);
+    const suggested = await this.knex.transaction(async (trx) => {
+      const lines = await this.linesFromTemplates(trx, await this.templatesFor(trx, row.sanction_id as number, row.customer_id as number, await this.template(trx, (row.checklist_template_id as number | null) ?? null)));
+      return lines;
+    }, { readOnly: true });
+    const have = new Set(current.items.map((i) => `${i.document_title_id}|${i.section ?? 'general'}|${i.section_ref ?? ''}`));
+    const haveTitle = new Set(current.items.filter((i) => !i.section || i.section === 'general' || i.section === 'borrower').map((i) => i.document_title_id));
+    return suggested
+      .filter((l) => !have.has(`${l.document_title_id}|${l.section}|${l.section_ref ?? ''}`) && !haveTitle.has(l.document_title_id))
+      .map(({ key: _key, ...l }) => l);
   }
 
   async create(ctx: RequestContext, dto: CreateDocumentationDto) {
@@ -469,8 +514,12 @@ export class DocumentationService {
         if (src.customer_id !== sanction.customer_id || !src.verified_at) throw new BadRequestException('You can only carry forward a verified checklist of the same customer');
         const srcAgg = await this.loadAggregate(trx, src);
         const srcItems = await trx('doc_item').where({ documentation_id: src.id }).whereNull('parent_item_id');
+        const securityKeys = new Set((await trx('security').where({ sanction_id: sanction.id })).map((x) => x.key as string));
         items = srcAgg.items.map((it) => ({
           ...it,
+          // a facility or collateral of the earlier sanction is not on this one: the line moves to General
+          ...((it.section === 'facility' && !facilityKeys.includes(it.section_ref)) || (it.section === 'security' && !securityKeys.has(it.section_ref ?? ''))
+            ? { section: 'general' as const, section_ref: null } : {}),
           facility_keys: facilityKeys,
           carried_from_item_id: srcItems.find((s) => s.key === it.key)!.id,
         }));

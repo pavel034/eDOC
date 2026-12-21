@@ -20,9 +20,16 @@ export class DocSubItemDto {
   @IsOptional() @IsString() @MaxLength(2000) remarks?: string | null;
 }
 
+export const DOC_SECTIONS = ['general', 'borrower', 'facility', 'security'] as const;
+export type DocSection = (typeof DOC_SECTIONS)[number];
+
 export class DocItemDto {
   @IsString() @Matches(KEY) key: string;
   @IsInt() document_title_id: number;
+  /** CRM policy grouping: general, borrower, a facility or a collateral. */
+  @IsOptional() @IsIn(DOC_SECTIONS) section?: DocSection | null;
+  /** The facility or security key, for facility and security lines. */
+  @IsOptional() @Matches(KEY) section_ref?: string | null;
   @IsOptional() @IsBoolean() mandatory?: boolean;
   @IsArray() @ArrayMaxSize(100) @IsString({ each: true }) facility_keys: string[];
   @IsIn(DOC_STATUSES) status: DocStatus;

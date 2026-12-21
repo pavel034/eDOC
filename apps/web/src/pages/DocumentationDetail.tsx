@@ -6,7 +6,7 @@ import { DeleteOutlined, FilePdfOutlined, MinusCircleOutlined, PaperClipOutlined
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  api, openFile, uploadFile, type DocAggregate, type DocFile, type DocItem, type DocStatus, type Documentation, type SetupRecord,
+  api, openFile, uploadFile, type DocAggregate, type DocFile, type DocItem, type DocSection, type DocStatus, type Documentation, type SetupRecord,
 } from '../api';
 import { useAuth } from '../auth';
 import { SanctionStatusTag } from '../components/SanctionTags';
@@ -22,6 +22,18 @@ function clean(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(clean);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === '' || x === undefined ? null : clean(x)]));
   return v;
+}
+
+const SECTION_ORDER: Record<DocSection, number> = { general: 0, borrower: 1, facility: 2, security: 3 };
+const partOf = (i: Partial<DocItem>) => (i.section === 'facility' || i.section === 'security' ? `${i.section}:${i.section_ref ?? ''}` : i.section ?? 'general');
+
+/** Orders lines the way the CRM policy groups them: general, borrower type, each facility, each collateral. */
+function grouped<T extends Partial<DocItem>>(items: T[], doc: Pick<Documentation, 'facilities' | 'securities'>): T[] {
+  const refIdx = (i: T) => i.section === 'facility' ? doc.facilities.findIndex((f) => f.key === i.section_ref)
+    : i.section === 'security' ? doc.securities.findIndex((x) => x.key === i.section_ref) : 0;
+  return items.map((x, n) => ({ x, n }))
+    .sort((a, b) => SECTION_ORDER[a.x.section ?? 'general'] - SECTION_ORDER[b.x.section ?? 'general'] || refIdx(a.x) - refIdx(b.x) || a.n - b.n)
+    .map(({ x }) => x);
 }
 
 function kb(n: number) {
@@ -116,12 +128,29 @@ export function DocumentationDetailPage() {
   const savedKeys = useMemo(() => new Set((working?.items ?? []).flatMap((i) => [i.key, ...i.sub_items.map((s) => s.key)])), [working]);
   const resetKey = `${doc?.version}-${showing}-${editing}`;
   useEffect(() => {
-    if (shown) form.setFieldsValue({ remarks: shown.remarks, items: shown.items });
+    if (shown) form.setFieldsValue({ remarks: shown.remarks, items: grouped(shown.items, doc!) });
     // reset only when the record version or the view changes, so uploads do not wipe unsaved edits
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey]);
 
   const titleById = useMemo(() => new Map(titles.map((t) => [t.id as number, t])), [titles]);
+  const partOptions = [
+    { value: 'general', label: 'General' },
+    { value: 'borrower', label: 'Borrower type' },
+    ...(doc?.facilities ?? []).map((f, i) => ({ value: `facility:${f.key}`, label: `Facility ${i + 1}. ${f.type_name}` })),
+    ...(doc?.securities ?? []).map((x) => ({ value: `security:${x.key}`, label: `Collateral: ${x.type_name}${x.description ? ` (${x.description})` : ''}` })),
+  ];
+  const partLabel = (p: string) => {
+    if (p === 'general') return 'General documents';
+    if (p === 'borrower') return 'Borrower type documents';
+    const [kind, ref] = p.split(':');
+    if (kind === 'facility') {
+      const n = (doc?.facilities ?? []).findIndex((f) => f.key === ref);
+      return n < 0 ? 'Facility (no longer on the sanction)' : `Facility ${n + 1}: ${doc!.facilities[n].type_name}${doc!.facilities[n].is_inner ? ' (inner)' : ''}`;
+    }
+    const sec = (doc?.securities ?? []).find((x) => x.key === ref);
+    return sec ? `Collateral: ${sec.type_name}${sec.description ? ` · ${sec.description}` : ''}` : 'Collateral (no longer on the sanction)';
+  };
   const facilityOptions = (doc?.facilities ?? []).map((f, i) => ({ value: f.key, label: `${i + 1}. ${f.type_name}${f.is_inner ? ' (inner)' : ''}` }));
   const watched = (Form.useWatch('items', { form, preserve: true }) ?? []) as Array<Partial<DocItem>>;
 
@@ -196,15 +225,43 @@ export function DocumentationDetailPage() {
     const picked = carryOptions.flatMap((d) => d.items).filter((i) => carryPick.includes(i.id));
     const skipped = picked.filter((i) => used.has(i.document_title_id));
     const added = picked.filter((i) => !used.has(i.document_title_id)).map((i) => ({
-      key: newKey('d'), document_title_id: i.document_title_id, mandatory: i.mandatory, facility_keys: doc.facilities.map((f) => f.key),
+      key: newKey('d'), document_title_id: i.document_title_id, section: i.section === 'borrower' ? 'borrower' as const : 'general' as const, section_ref: null,
+      mandatory: i.mandatory, facility_keys: doc.facilities.map((f) => f.key),
       status: i.status, obtained_date: i.obtained_date, expiry_date: i.expiry_date, deferred_until: i.deferred_until, remarks: i.remarks,
       carried_from_item_id: i.id, sub_items: i.sub_items.map((s) => ({ ...s, key: newKey('s') })),
     }));
-    form.setFieldValue('items', [...current, ...added]);
+    form.setFieldValue('items', grouped([...current, ...added], doc));
     setCarryOpen(false);
     setCarryPick([]);
     if (skipped.length) message.warning(`${skipped.map((s) => s.title).join(', ')} already on the checklist, so not added`);
     else message.success(`${added.length} line(s) added. Their files come along when you save.`);
+  };
+
+  const addMissing = async () => {
+    try {
+      const lines = await api<Array<Omit<DocItem, 'key' | 'sub_items' | 'carried_from_item_id'>>>(`/documentation/${id}/missing-policy-lines`);
+      if (!lines.length) { message.info('Every document the CRM policy asks for is already on the checklist.'); return; }
+      const current = (form.getFieldValue('items') ?? []) as DocItem[];
+      const added = lines.map((l) => ({ ...l, key: newKey('d'), status: 'pending' as DocStatus, sub_items: [], carried_from_item_id: null }));
+      form.setFieldValue('items', grouped([...current, ...added], doc));
+      message.success(`${added.length} policy document(s) added as pending. Review them and save; a checker then verifies the change.`);
+    } catch (e) {
+      onError(e as Error);
+    }
+  };
+  const groupStats = (p: string) => {
+    const list = watched.filter((w) => partOf(w) === p);
+    const ok = list.filter((w) => {
+      const st = w.sub_items?.length ? rolled(w.sub_items as never) : w.status;
+      return st === 'obtained' || st === 'waived';
+    }).length;
+    return { ok, total: list.length };
+  };
+  const setPart = (name: number, value: string) => {
+    const [section, ref] = value.split(':');
+    form.setFieldValue(['items', name, 'section'], section);
+    form.setFieldValue(['items', name, 'section_ref'], ref ?? null);
+    if (section === 'facility' && ref) form.setFieldValue(['items', name, 'facility_keys'], [ref]);
   };
 
   const checklist = (
@@ -214,14 +271,36 @@ export function DocumentationDetailPage() {
           <>
             {fields.map((f, i) => {
               const w = watched[i] ?? {};
+              const part = partOf(w);
+              const firstOfPart = i === 0 || partOf(watched[i - 1] ?? {}) !== part;
+              const stats = firstOfPart ? groupStats(part) : null;
+              let lastOfPart = i;
+              while (lastOfPart + 1 < fields.length && partOf(watched[lastOfPart + 1] ?? {}) === part) lastOfPart++;
               const title = titleById.get(w.document_title_id as number);
               const subs = (w.sub_items ?? []) as Array<Partial<DocItem>>;
               const status = subs.length ? rolled(subs as never) : (w.status as DocStatus);
               const k = w.key as string;
               return (
-                <div key={f.key} style={{ border: '1px solid #f0f0f0', borderRadius: 6, padding: '8px 12px 0', marginBottom: 10, background: status === 'obtained' || status === 'waived' ? '#f6ffed' : undefined }}>
+                <div key={f.key}>
+                {firstOfPart && stats && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: i === 0 ? '0 0 8px' : '18px 0 8px', padding: '6px 10px', background: '#F5F7F8', borderLeft: '4px solid #146152', borderRadius: 4 }}>
+                    <Typography.Text strong>{partLabel(part)}</Typography.Text>
+                    <Progress percent={stats.total ? Math.round((stats.ok / stats.total) * 100) : 0} size="small" style={{ width: 140, margin: 0 }} format={() => `${stats.ok} of ${stats.total}`} />
+                    {editing && (
+                      <Button size="small" type="link" icon={<PlusOutlined />} style={{ marginLeft: 'auto' }}
+                        onClick={() => add({
+                          key: newKey('d'), status: 'pending', mandatory: true, sub_items: [],
+                          section: part.split(':')[0], section_ref: part.split(':')[1] ?? null,
+                          facility_keys: part.startsWith('facility:') ? [part.split(':')[1]] : doc.facilities.filter((x) => !x.is_inner).map((x) => x.key),
+                        }, lastOfPart + 1)}>Add here</Button>
+                    )}
+                  </div>
+                )}
+                <div style={{ border: '1px solid #f0f0f0', borderRadius: 6, padding: '8px 12px 0', marginBottom: 10, background: status === 'obtained' || status === 'waived' ? '#f6ffed' : undefined }}>
                   <Form.Item name={[f.name, 'key']} hidden><Input /></Form.Item>
                   <Form.Item name={[f.name, 'carried_from_item_id']} hidden><Input /></Form.Item>
+                  <Form.Item name={[f.name, 'section']} hidden><Input /></Form.Item>
+                  <Form.Item name={[f.name, 'section_ref']} hidden><Input /></Form.Item>
                   <Row gutter={10} align="top">
                     <Col flex="28px" style={{ paddingTop: 32 }}><Typography.Text strong>{i + 1}.</Typography.Text></Col>
                     <Col span={7}>
@@ -249,7 +328,13 @@ export function DocumentationDetailPage() {
                     <Col flex="70px"><Form.Item name={[f.name, 'mandatory']} label="Required" valuePropName="checked"><Checkbox /></Form.Item></Col>
                     <Col flex="20px" style={{ paddingTop: 34 }}>{editing && <MinusCircleOutlined onClick={() => del(f.name)} />}</Col>
                   </Row>
-                  <div style={{ margin: '-8px 0 8px 38px' }}>
+                  <div style={{ margin: '-8px 0 8px 38px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                    {editing && (
+                      <Space size={4}>
+                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>Required under</Typography.Text>
+                        <Select size="small" style={{ minWidth: 200 }} value={part} options={partOptions} onChange={(v) => setPart(f.name, v)} />
+                      </Space>
+                    )}
                     <FileList files={doc.files} itemKey={k} canUpload={canEdit} saved={savedKeys.has(k)} docId={id} onChange={refresh} />
                   </div>
                   {(subs.length > 0 || (editing && !!title?.allows_sub_items)) && (
@@ -285,12 +370,20 @@ export function DocumentationDetailPage() {
                     </div>
                   )}
                 </div>
+                </div>
               );
             })}
             {fields.length === 0 && <Empty description="No document lines yet" />}
             {editing && (
               <Space>
-                <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({ key: newKey('d'), status: 'pending', mandatory: true, facility_keys: doc.facilities.map((x) => x.key), sub_items: [] })}>Add document</Button>
+                <Button type="dashed" icon={<PlusOutlined />} onClick={() => {
+                  let at = 0;
+                  while (at < fields.length && (watched[at]?.section ?? 'general') === 'general') at++;
+                  add({ key: newKey('d'), status: 'pending', mandatory: true, section: 'general', section_ref: null, facility_keys: doc.facilities.map((x) => x.key), sub_items: [] }, at);
+                }}>Add general document</Button>
+                <Tooltip title="Adds the Annexure-1 documents this sanction's borrower, facilities and collateral need that are not on the checklist yet">
+                  <Button onClick={addMissing}>Add missing policy documents</Button>
+                </Tooltip>
                 <Button icon={<RollbackOutlined />} onClick={() => setCarryOpen(true)}>Carry forward from an earlier sanction</Button>
               </Space>
             )}
@@ -356,7 +449,7 @@ export function DocumentationDetailPage() {
         <Space>
           {editing ? (
             <>
-              <Button onClick={() => { setEditing(false); form.setFieldsValue({ remarks: shown.remarks, items: shown.items }); }}>Cancel</Button>
+              <Button onClick={() => { setEditing(false); form.setFieldsValue({ remarks: shown.remarks, items: grouped(shown.items, doc) }); }}>Cancel</Button>
               <Button type="primary" loading={save.isPending} onClick={() => form.submit()}>Save</Button>
             </>
           ) : (

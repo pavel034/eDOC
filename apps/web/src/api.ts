@@ -225,8 +225,12 @@ export interface DocSubItem {
   key: string; label: string; mandatory: boolean; status: DocStatus;
   obtained_date: string | null; expiry_date: string | null; deferred_until: string | null; remarks: string | null;
 }
+export type DocSection = 'general' | 'borrower' | 'facility' | 'security';
 export interface DocItem extends Omit<DocSubItem, 'label'> {
   document_title_id: number;
+  /** The part of the CRM policy checklist the line belongs to; ref is the facility or collateral key. */
+  section?: DocSection | null;
+  section_ref?: string | null;
   facility_keys: string[];
   carried_from_item_id: number | null;
   sub_items: DocSubItem[];
@@ -257,6 +261,7 @@ export interface Documentation {
   customer_id: number; customer_no: string; customer_name: string; banking_mode: string;
   updated_by_name: string | null; verified_by_name: string | null;
   facilities: Array<{ key: string; is_inner: boolean; limit_amount: number; cbs_account_no: string | null; type_name: string }>;
+  securities: Array<{ key: string; description: string | null; type_name: string }>;
   live: DocAggregate;
   pending: DocAggregate | null;
   files: DocFile[];

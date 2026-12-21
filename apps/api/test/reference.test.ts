@@ -35,31 +35,61 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     assert.ok(rice.verified_at);
   });
 
-  it('builds a checklist from the Annexure-1 documents that apply to the borrower, facilities and securities', async () => {
+  it('builds a checklist from the Annexure-1 documents, grouped as general, borrower, facility-wise and collateral-wise', async () => {
     const ho = (await env.knex('branch').where({ code: 'HO' }).first()).id;
     const c = await env.http().post('/api/customers').set(auth(rm)).send({ name: 'Annexure Test Ltd.', customer_type: 'company', banking_mode: 'conventional', branch_id: ho });
     await env.http().post(`/api/customers/${c.body.id}/submit`).set(auth(rm));
     await env.http().post(`/api/customers/${c.body.id}/verify`).set(auth(manager));
     const id = async (table: string, code: string) => (await env.knex(table).where({ code }).first()).id;
-    const s = await env.http().post('/api/sanctions').set(auth(rm)).send({
-      customer_id: c.body.id, proposal_type: 'new', sanction_ref: 'SBAC/ANX/1', sanction_date: '2026-12-01',
-      facilities: [{ key: 'f1', facility_type_id: await id('facility_type', 'CC_HYP'), limit_amount: 10_000_000 }, { key: 'f2', facility_type_id: await id('facility_type', 'TL'), limit_amount: 5_000_000 }],
-      securities: [{ key: 's1', security_type_id: await id('security_type', 'LAND_BUILDING'), charge_type: 'registered_mortgage', description: 'Land', facility_keys: ['f2'] }],
-    });
-    assert.equal(s.status, 201, JSON.stringify(s.body));
-    await env.http().post(`/api/sanctions/${s.body.id}/submit`).set(auth(rm));
-    await env.http().post(`/api/sanctions/${s.body.id}/verify`).set(auth(manager));
-    const d = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: s.body.id });
+    const sanction = async (ref: string) => {
+      const s = await env.http().post('/api/sanctions').set(auth(rm)).send({
+        customer_id: c.body.id, proposal_type: 'new', sanction_ref: ref, sanction_date: '2026-12-01',
+        facilities: [{ key: 'f1', facility_type_id: await id('facility_type', 'CC_HYP'), limit_amount: 10_000_000 }, { key: 'f2', facility_type_id: await id('facility_type', 'TL'), limit_amount: 5_000_000 }],
+        securities: [
+          { key: 's1', security_type_id: await id('security_type', 'LAND_BUILDING'), charge_type: 'registered_mortgage', description: 'Land at Gulshan', facility_keys: ['f2'] },
+          { key: 's2', security_type_id: await id('security_type', 'LAND_BUILDING'), charge_type: 'registered_mortgage', description: 'Land at Savar', facility_keys: ['f1'] },
+        ],
+      });
+      assert.equal(s.status, 201, JSON.stringify(s.body));
+      await env.http().post(`/api/sanctions/${s.body.id}/submit`).set(auth(rm));
+      await env.http().post(`/api/sanctions/${s.body.id}/verify`).set(auth(manager));
+      return s.body.id as number;
+    };
+    const d = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await sanction('SBAC/ANX/1') });
     assert.equal(d.status, 201, JSON.stringify(d.body));
     const titles = Object.fromEntries((await env.knex('document_title')).map((t) => [t.id, t.code]));
-    const lines = Object.fromEntries((d.body.live.items as Array<{ document_title_id: number; facility_keys: string[] }>).map((i) => [titles[i.document_title_id], i.facility_keys]));
-    assert.deepEqual(lines.DP_NOTE, ['f1', 'f2'], 'general document covers every facility');
-    assert.deepEqual(lines.ANX_A4_4, ['f1', 'f2'], 'certificate of incorporation for a limited company');
-    assert.equal(lines.ANX_A2_2, undefined, 'no proprietorship documents');
-    assert.deepEqual(lines.LETTER_HYPOTHECATION, ['f1'], 'CC (Hypo) documents cover the CC only');
-    assert.deepEqual(lines.ANX_B7_1, ['f2'], 'term loan agreement covers the term loan only');
-    assert.deepEqual(lines.MORTGAGE_DEED, ['f2'], 'mortgage documents cover the facility the land secures');
-    assert.equal(new Set(Object.keys(lines)).size, d.body.live.items.length, 'each document once');
-    assert.ok(d.body.live.items.length > 50);
+    type Line = { document_title_id: number; facility_keys: string[]; section: string; section_ref: string | null };
+    const items = d.body.live.items as Line[];
+    const find = (code: string, section: string, ref: string | null = null) => items.filter((i) => titles[i.document_title_id] === code && i.section === section && i.section_ref === ref);
+    assert.deepEqual(find('DP_NOTE', 'general')[0]?.facility_keys, ['f1', 'f2'], 'general document covers every facility');
+    assert.deepEqual(find('ANX_A4_4', 'borrower')[0]?.facility_keys, ['f1', 'f2'], 'certificate of incorporation for a limited company');
+    assert.equal(items.some((i) => titles[i.document_title_id] === 'ANX_A2_2'), false, 'no proprietorship documents');
+    assert.deepEqual(find('LETTER_HYPOTHECATION', 'facility', 'f1')[0]?.facility_keys, ['f1'], 'CC (Hypo) documents sit under the CC');
+    assert.deepEqual(find('ANX_B7_1', 'facility', 'f2')[0]?.facility_keys, ['f2'], 'term loan agreement sits under the term loan');
+    assert.deepEqual(find('MORTGAGE_DEED', 'security', 's1')[0]?.facility_keys, ['f2'], 'mortgage documents of each land, covering the facility it secures');
+    assert.deepEqual(find('MORTGAGE_DEED', 'security', 's2')[0]?.facility_keys, ['f1'], 'a second land gets its own mortgage documents');
+    const order = items.map((i) => ['general', 'borrower', 'facility', 'security'].indexOf(i.section));
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), 'lines come in policy order');
+    const parts = items.map((i) => `${i.document_title_id}|${i.section}|${i.section_ref ?? ''}`);
+    assert.equal(new Set(parts).size, items.length, 'a document appears once in each group');
+    const general = new Set(items.filter((i) => i.section === 'general' || i.section === 'borrower').map((i) => i.document_title_id));
+    assert.equal(items.filter((i) => (i.section === 'facility' || i.section === 'security') && general.has(i.document_title_id)).length, 0, 'a borrower-level document is not repeated per facility');
+    assert.ok(items.length > 50);
+
+    const none = await env.http().get(`/api/documentation/${d.body.id}/missing-policy-lines`).set(auth(rm));
+    assert.deepEqual(none.body, [], 'a new checklist has every policy document');
+
+    // a checklist made before the templates existed can be brought up to date
+    await env.knex('setting').where({ key: 'checklist.auto_templates' }).update({ value: JSON.stringify(false) });
+    const old = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await sanction('SBAC/ANX/2') });
+    await env.knex('setting').where({ key: 'checklist.auto_templates' }).update({ value: JSON.stringify(true) });
+    const missing = await env.http().get(`/api/documentation/${old.body.id}/missing-policy-lines`).set(auth(rm));
+    assert.equal(missing.status, 200);
+    assert.equal(missing.body.length, old.body.live.items.length === 0 ? items.length : missing.body.length);
+    assert.ok(missing.body.some((l: Line) => l.section === 'security' && l.section_ref === 's2'));
+    const saved = await env.http().put(`/api/documentation/${old.body.id}`).set(auth(rm))
+      .send({ version: old.body.version, items: [...old.body.live.items, ...missing.body.map((l: Line, n: number) => ({ ...l, key: `m${n}`, status: 'pending', sub_items: [] }))] });
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    assert.deepEqual((await env.http().get(`/api/documentation/${old.body.id}/missing-policy-lines`).set(auth(rm))).body, []);
   });
 });
