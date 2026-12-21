@@ -131,7 +131,9 @@ describe('EDMS document repository', () => {
 
   it('lets only approvers mark a document approved or rejected', async () => {
     const asRm = await env.http().post('/api/edms/documents').set(auth(rm)).field('category_id', String(cats.CIRCULAR)).field('status', 'approved').attach('files', Buffer.from('self approved'), 'sa.txt');
-    assert.equal(asRm.status, 403);
+    assert.equal(asRm.status, 400);
+    const asChecker = await env.http().post('/api/edms/documents').set(auth(checker)).field('category_id', String(cats.CIRCULAR)).field('status', 'approved').attach('files', Buffer.from('checker self approved'), 'csa.txt');
+    assert.equal(asChecker.status, 400);
     const up = await env.http().post('/api/edms/documents').set(auth(rm)).field('category_id', String(cats.CIRCULAR)).attach('files', Buffer.from('needs approval'), 'na.txt');
     const id = up.body.created[0].id;
     assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(manager)).send({ status: 'approved' })).status, 403);
@@ -140,6 +142,9 @@ describe('EDMS document repository', () => {
     // A new file after approval goes back for review.
     const v2 = await env.http().post(`/api/edms/documents/${id}/versions`).set(auth(rm)).attach('file', Buffer.from('needs approval, changed'), 'na2.txt');
     assert.equal(v2.body.status, 'under_review');
+    // Whoever uploaded the current version cannot approve it either.
+    await env.http().post(`/api/edms/documents/${id}/versions`).set(auth(checker)).attach('file', Buffer.from('checker version'), 'na3.txt');
+    assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(checker)).send({ status: 'approved' })).status, 403);
     // The checker cannot approve their own upload.
     const own = await env.http().post('/api/edms/documents').set(auth(checker)).field('category_id', String(cats.CIRCULAR)).attach('files', Buffer.from('checker own'), 'own.txt');
     assert.equal((await env.http().put(`/api/edms/documents/${own.body.created[0].id}`).set(auth(checker)).send({ status: 'approved' })).status, 403);

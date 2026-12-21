@@ -269,7 +269,7 @@ export class EdmsService {
     if (!files.length) throw new BadRequestException('Choose at least one file');
     if (files.length > 1 && meta.title) meta = { ...meta, title: undefined };
     await this.validateMeta({ ...meta, title: undefined }, false);
-    this.checkStatus(ctx, meta.status);
+    if (meta.status && ['approved', 'rejected'].includes(meta.status)) throw new BadRequestException('A new document starts unapproved; approve it after upload');
     const exts: string[] = [];
     for (const f of files) exts.push(await this.checkFile(f));
     const hashes = files.map((f) => createHash('sha256').update(f.buffer).digest('hex'));
@@ -355,8 +355,9 @@ export class EdmsService {
     if (patch.status === 'archived') throw new BadRequestException('Use Archive to archive a document');
     if (patch.status !== d.status) {
       this.checkStatus(ctx, patch.status);
-      if (['approved', 'rejected'].includes(patch.status) && d.created_by === ctx.user!.id) {
-        throw new ForbiddenException('A different person must approve or reject a document you uploaded');
+      const lastUploader = (await this.knex('edms_version').where({ document_id: id }).orderBy('version_no', 'desc').first('uploaded_by'))?.uploaded_by;
+      if (['approved', 'rejected'].includes(patch.status) && (d.created_by === ctx.user!.id || lastUploader === ctx.user!.id)) {
+        throw new ForbiddenException('A different person must approve or reject a document or version you uploaded');
       }
     }
     if ((patch.confidentiality || patch.owner_id) && !ctx.user!.permissions.has('edms.manage_access') && d.owner_id !== ctx.user!.id) {
