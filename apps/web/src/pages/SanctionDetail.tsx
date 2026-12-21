@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, money, type Customer, type Sanction, type SanctionAggregate, type SetupRecord } from '../api';
 import { useAuth } from '../auth';
+import { reportInvalid } from '../components/formErrors';
 import { LifecycleTag, SanctionStatusTag } from '../components/SanctionTags';
 import { SanctionDocumentationTab } from './DocumentationDetail';
 
@@ -207,7 +208,11 @@ export function SanctionDetailPage() {
         </>
       )}
 
-      <Form form={form} layout="vertical" disabled={!editing} onFinish={(v) => save.mutate(v)}>
+      <Form form={form} layout="vertical" disabled={!editing} onFinish={(v) => save.mutate(v)}
+        onFinishFailed={({ errorFields }) => reportInvalid(errorFields, (t) => message.error(t), {
+          tabs: { facilities: 'facilities', securities: 'securities', covenants: 'covenants' },
+          labels: { facilities: 'Facilities', securities: 'Securities', covenants: 'Covenants' }, openTab: setTab, form,
+        })}>
         <Tabs activeKey={tab} onChange={setTab} items={[
           {
             key: 'header', label: 'Approval and sanction', forceRender: true,

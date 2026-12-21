@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, type Customer, type CustomerAggregate, type SetupRecord } from '../api';
 import { useAuth } from '../auth';
+import { reportInvalid } from '../components/formErrors';
 import { CustomerStatusTag } from '../components/CustomerStatusTag';
 import { CUSTOMER_TYPE_LABEL } from './Customers';
 import { SanctionsTable } from './Sanctions';
@@ -78,6 +79,7 @@ export function CustomerDetailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [form] = Form.useForm();
+  const [custTab, setCustTab] = useState('profile');
   const [editing, setEditing] = useState(isNew);
   const [showing, setShowing] = useState<'live' | 'pending'>('pending');
   const [cbsOpen, setCbsOpen] = useState(false);
@@ -250,8 +252,13 @@ export function CustomerDetailPage() {
           description={dupes.map((d) => `${d.customer_no} ${d.name} (${d.branch_name})`).join('; ')} />
       )}
 
-      <Form form={form} layout="vertical" disabled={disabled} onFinish={(v) => save.mutate(v)} onBlur={editing ? () => void checkDuplicates() : undefined}>
-        <Tabs items={[
+      <Form form={form} layout="vertical" disabled={disabled} onFinish={(v) => save.mutate(v)}
+        onFinishFailed={({ errorFields }) => reportInvalid(errorFields, (t) => message.error(t), {
+          tabs: { people: 'people', guarantors: 'guarantors', ratings: 'codes', cib_reports: 'cib' },
+          labels: { people: 'People and signatories', guarantors: 'Guarantors', codes: 'Codes and ratings', cib: 'CIB', profile: 'Profile' }, openTab: setCustTab, form,
+        })}
+        onBlur={editing ? () => void checkDuplicates() : undefined}>
+        <Tabs activeKey={custTab} onChange={setCustTab} items={[
           {
             key: 'profile', label: 'Profile', forceRender: true,
             children: (
