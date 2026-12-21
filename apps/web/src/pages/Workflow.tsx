@@ -24,11 +24,11 @@ function Instances({ scope }: { scope: 'mine' | 'decided' | 'all' }) {
     <>
       <Select allowClear placeholder="Any status" style={{ width: 180, marginBottom: 12 }} value={status} onChange={(v) => { setStatus(v); setPage(1); }}
         options={Object.entries(WF_STATUS).map(([value, [label]]) => ({ value, label }))} />
-      <Table<InstanceRow> rowKey="id" size="middle" loading={isLoading} dataSource={data?.rows ?? []}
+      <Table<InstanceRow> rowKey="id" size="middle" loading={isLoading} dataSource={data?.rows ?? []} scroll={{ x: 900 }}
         pagination={{ current: page, pageSize: 25, total: data?.total ?? 0, onChange: setPage, hideOnSinglePage: true }}
         onRow={(r) => ({ onClick: () => navigate(r.link), style: { cursor: 'pointer' } })}
         columns={[
-          { title: 'Item', dataIndex: 'title' },
+          { title: 'Item', dataIndex: 'title', width: 380 },
           { title: 'Workflow', dataIndex: 'template_name', width: 200 },
           { title: 'Submitted', width: 190, render: (_, r) => <span>{r.started_by_name}<br /><small style={{ color: '#888' }}>{dayjs(r.started_at).format('D MMM YYYY, HH:mm')}</small></span> },
           { title: 'Status', width: 220, render: (_, r) => <span><Tag color={WF_STATUS[r.status]?.[1]}>{WF_STATUS[r.status]?.[0] ?? r.status}</Tag>{r.status === 'in_progress' && <small style={{ color: '#888' }}>step {r.current_step + 1} of {r.steps_total}{r.waiting_at ? `: ${r.waiting_at}` : ''}</small>}</span> },
@@ -89,14 +89,14 @@ export function WorkflowPage() {
       <Tabs items={[
         {
           key: 'mine', label: <span>Waiting for me <Badge count={actionable.length} color="#146152" size="small" /></span>, children: (
-            <Table<WfMyTask> rowKey="id" size="middle" loading={isLoading} dataSource={tasks} pagination={false}
+            <Table<WfMyTask> rowKey="id" size="middle" loading={isLoading} dataSource={tasks} pagination={false} scroll={{ x: 820 }}
               onRow={(r) => ({ onClick: () => navigate(r.link), style: { cursor: 'pointer', opacity: r.can_act ? 1 : 0.6 } })}
               locale={{ emptyText: 'Nothing waiting for you' }}
               columns={[
-                { title: 'Item', render: (_, r) => <span><Link to={r.link}>{r.title}</Link><br /><small style={{ color: '#888' }}>{r.entity_type === 'edms_document' ? 'Document' : 'Letter'} · submitted by {r.submitted_by}, {dayjs(r.started_at).format('D MMM')}</small></span> },
-                { title: 'Step', width: 260, render: (_, r) => <span>{r.step_name}<br /><small style={{ color: '#888' }}>step {r.step_no + 1} of {r.steps_total}</small></span> },
-                { title: 'Due', width: 170, render: (_, r) => (r.due_at ? <Tag color={r.overdue ? 'red' : 'gold'}>{r.overdue ? 'Overdue · ' : ''}{dayjs(r.due_at).format('D MMM, HH:mm')}</Tag> : '-') },
-                { title: '', width: 210, render: (_, r) => (r.can_act ? <Tag color="green">You can decide</Tag> : <Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.blocked_reason}</Typography.Text>) },
+                { title: 'Item', width: 360, render: (_, r) => <span><Link to={r.link}>{r.title}</Link><br /><small style={{ color: '#888' }}>{r.entity_type === 'edms_document' ? 'Document' : 'Letter'} · submitted by {r.submitted_by}, {dayjs(r.started_at).format('D MMM')}</small></span> },
+                { title: 'Step', width: 190, render: (_, r) => <span>{r.step_name}<br /><small style={{ color: '#888' }}>step {r.step_no + 1} of {r.steps_total}</small></span> },
+                { title: 'Due', width: 150, render: (_, r) => (r.due_at ? <Tag color={r.overdue ? 'red' : 'gold'}>{r.overdue ? 'Overdue · ' : ''}{dayjs(r.due_at).format('D MMM, HH:mm')}</Tag> : '-') },
+                { title: '', width: 150, render: (_, r) => (r.can_act ? <Tag color="green">You can decide</Tag> : <Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.blocked_reason}</Typography.Text>) },
               ]} />
           ),
         },

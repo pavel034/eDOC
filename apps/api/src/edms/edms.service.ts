@@ -184,7 +184,7 @@ export class EdmsService {
         edit: ctx.user!.permissions.has('edms.edit') || d.owner_id === ctx.user!.id,
         upload: ctx.user!.permissions.has('edms.upload'),
         archive: ctx.user!.permissions.has('edms.archive'),
-        approve: ctx.user!.permissions.has('edms.approve'),
+        approve: ctx.user!.permissions.has('edms.approve') && !!(await this.settings.get('edms.manual_approval', false)),
         delete: ctx.user!.permissions.has('edms.delete'),
         manage_access: ctx.user!.permissions.has('edms.manage_access') || d.owner_id === ctx.user!.id,
       },
@@ -330,6 +330,11 @@ export class EdmsService {
     const d = await this.findVisible(ctx, id);
     if (d.archived_at) throw new BadRequestException('Restore the document from the archive first');
     if (await this.inApproval(id)) throw new ConflictException('The document is in an approval. Withdraw it or have it returned before changing the file.');
+    const letter = await this.knex('correspondence_document as cd').join('correspondence as c', 'c.id', 'cd.correspondence_id')
+      .where('cd.document_id', id)
+      .where((w) => w.where((o) => o.where('c.direction', 'out').whereNotIn('c.status', ['draft', 'rejected'])).orWhere((i) => i.where('c.direction', 'in').where('c.status', 'closed')))
+      .first('c.ref_no', 'c.status');
+    if (letter) throw new ConflictException(`This file belongs to letter ${letter.ref_no}, which is ${letter.status.replace('_', ' ')}. Its files can no longer change.`);
     const ext = await this.checkFile(file);
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
     const last = await this.knex('edms_version').where({ document_id: id }).orderBy('version_no', 'desc').first();
@@ -366,6 +371,9 @@ export class EdmsService {
     if (patch.status !== undefined && patch.status !== d.status) {
       if (await this.inApproval(id)) throw new ConflictException('The document is in an approval: its status follows the approval');
       this.checkStatus(ctx, patch.status);
+      if (['approved', 'rejected'].includes(patch.status) && !(await this.settings.get('edms.manual_approval', false))) {
+        throw new ForbiddenException('Documents are approved through an approval workflow. Use "Send for approval".');
+      }
       const lastUploader = (await this.knex('edms_version').where({ document_id: id }).orderBy('version_no', 'desc').first('uploaded_by'))?.uploaded_by;
       if (['approved', 'rejected'].includes(patch.status) && (d.created_by === ctx.user!.id || lastUploader === ctx.user!.id)) {
         throw new ForbiddenException('A different person must approve or reject a document or version you uploaded');

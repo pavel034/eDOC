@@ -166,6 +166,9 @@ describe('approval workflow and correspondence', () => {
     const out = await env.http().post('/api/correspondence/out').set(auth('maker')).send({ subject: 'Reply: late CIB reporting', organization: 'Bangladesh Bank, DOS', related_id: inc.body.id, body: 'The delay was due to a system migration.' });
     assert.equal(out.status, 201, JSON.stringify(out.body));
     assert.equal(out.body.status, 'draft');
+    const att = await env.http().post(`/api/correspondence/out/${out.body.id}/files`).set(auth('maker')).attach('files', Buffer.from('signed reply v1'), 'reply.txt');
+    assert.equal(att.status, 201, JSON.stringify(att.body));
+    const replyDoc = att.body.documents[0].id;
     assert.equal((await env.http().post(`/api/correspondence/out/${out.body.id}/dispatch`).set(auth('maker')).send({ mode: 'email' })).status, 409);
     const sub = await env.http().post(`/api/correspondence/out/${out.body.id}/submit`).set(auth('maker')).send({ template_id: tpl.OUTGOING_LETTER });
     assert.equal(sub.status, 201, JSON.stringify(sub.body));
@@ -180,6 +183,9 @@ describe('approval workflow and correspondence', () => {
     const approved = await env.http().get(`/api/correspondence/out/${out.body.id}`).set(auth('maker'));
     assert.equal(approved.body.status, 'approved');
     assert.equal(approved.body.approved_by_user.full_name, 'dm');
+    // The approved letter's file is frozen.
+    const swap = await env.http().post(`/api/edms/documents/${replyDoc}/versions`).set(auth('maker')).attach('file', Buffer.from('different text'), 'reply2.txt');
+    assert.equal(swap.status, 409);
     const sent = await env.http().post(`/api/correspondence/out/${out.body.id}/dispatch`).set(auth('maker')).send({ mode: 'email', dispatch_ref: 'msg-1' });
     assert.equal(sent.body.status, 'dispatched');
     const after = await env.http().get(`/api/correspondence/in/${inc.body.id}`).set(auth('maker'));

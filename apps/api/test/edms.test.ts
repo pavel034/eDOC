@@ -138,6 +138,9 @@ describe('EDMS document repository', () => {
     const id = up.body.created[0].id;
     assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(manager)).send({ status: 'approved' })).status, 403);
     assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(manager)).send({ status: 'pending_approval' })).status, 200);
+    // By default documents are approved only through a workflow.
+    assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(checker)).send({ status: 'approved' })).status, 403);
+    await env.knex('setting').where({ key: 'edms.manual_approval' }).update({ value: JSON.stringify(true) });
     assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(checker)).send({ status: 'approved' })).body.status, 'approved');
     // A new file after approval goes back for review.
     const v2 = await env.http().post(`/api/edms/documents/${id}/versions`).set(auth(rm)).attach('file', Buffer.from('needs approval, changed'), 'na2.txt');
@@ -148,6 +151,7 @@ describe('EDMS document repository', () => {
     // The checker cannot approve their own upload.
     const own = await env.http().post('/api/edms/documents').set(auth(checker)).field('category_id', String(cats.CIRCULAR)).attach('files', Buffer.from('checker own'), 'own.txt');
     assert.equal((await env.http().put(`/api/edms/documents/${own.body.created[0].id}`).set(auth(checker)).send({ status: 'approved' })).status, 403);
+    await env.knex('setting').where({ key: 'edms.manual_approval' }).update({ value: JSON.stringify(false) });
   });
 
   it('updates details, saves searches, notifies and searches globally', async () => {
