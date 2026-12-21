@@ -42,6 +42,26 @@ export const SETUP_LISTS: SetupListSpec[] = [
     ],
   },
   {
+    key: 'departments', table: 'department', label: 'Departments', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'description', label: 'Description', type: 'text' },
+    ],
+  },
+  {
+    key: 'document-categories', table: 'document_category', label: 'Document categories', unique: ['code'],
+    fields: [
+      { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },
+      { name: 'name', label: 'Name', type: 'string', required: true, maxLength: 200 },
+      { name: 'parent_id', label: 'Under category', type: 'ref', ref: 'document-categories' },
+      { name: 'default_confidentiality', label: 'Default confidentiality', type: 'enum', options: ['public', 'internal', 'confidential', 'restricted'], required: true },
+      { name: 'retention_years', label: 'Keep for (years)', type: 'int' },
+      { name: 'description', label: 'Description', type: 'text' },
+      { name: 'sort_order', label: 'Sort order', type: 'int' },
+    ],
+  },
+  {
     key: 'customer-groups', table: 'customer_group', label: 'Group concerns', unique: ['code'],
     fields: [
       { name: 'code', label: 'Code', type: 'string', required: true, maxLength: 50 },

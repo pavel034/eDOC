@@ -43,7 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const name = (bank['bank.short_name'] as string) ?? '';
-    document.title = name ? `${name} eDoc` : 'eDoc';
+    const product = (bank['bank.product_name'] as string) ?? 'EDMS';
+    document.title = name ? `${name} ${product}` : product;
   }, [bank]);
 
   const signIn = async (token: string) => {

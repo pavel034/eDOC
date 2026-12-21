@@ -330,3 +330,60 @@ export interface ReportDef {
   statuses?: Array<{ value: string; label: string }>; dateNote?: string;
   columns: Array<{ key: string; title: string; type?: 'text' | 'date' | 'money' | 'number'; width?: number }>;
 }
+
+// ---------------------------------------------------------------- EDMS document repository
+
+export type Confidentiality = 'public' | 'internal' | 'confidential' | 'restricted';
+export interface EdmsRow {
+  id: number; doc_no: string; title: string; subject: string | null; status: string; confidentiality: Confidentiality; tags: string[];
+  document_date: string | null; created_at: string; updated_at: string; archived_at: string | null; reference_no: string | null; current_version: number;
+  category: string | null; department: string | null; branch: string | null; owner: string | null; snippet: string | null;
+  file: { file_name: string; mime_type: string; size_bytes: number } | null;
+}
+export interface EdmsVersion {
+  id: number; version_no: number; file_name: string; mime_type: string; size_bytes: number; sha256: string; text_status: string; note: string | null;
+  uploaded_at: string; uploaded_by: string | null; text_length: number;
+}
+export interface EdmsDocument {
+  id: number; doc_no: string; title: string; subject: string | null; description: string | null; category_id: number; tags: string[];
+  department_id: number | null; branch_id: number | null; owner_id: number; responsible_user_id: number | null; document_date: string | null;
+  reference_no: string | null; status: string; confidentiality: Confidentiality; retention_until: string | null; expiry_date: string | null;
+  archived_at: string | null; current_version: number; created_at: string; updated_at: string;
+  category: { id: number; code: string; name: string } | null; department: { id: number; name: string } | null; branch: { id: number; name: string } | null;
+  owner: { id: number; full_name: string } | null; responsible: { id: number; full_name: string } | null; created_by_user: { id: number; full_name: string } | null;
+  versions: EdmsVersion[];
+  access: Array<{ id: number; principal_type: 'user' | 'group' | 'department'; principal_id: number; can_download: boolean; principal_name: string | null }>;
+  activity: Array<{ id: number; action: string; detail: string | null; at: string; user: string | null }>;
+  can: { download: boolean; edit: boolean; upload: boolean; archive: boolean; delete: boolean; manage_access: boolean };
+}
+export interface SavedSearch { id: number; name: string; query: Record<string, string> }
+export interface EdmsStats {
+  total: number; today: number; archived: number;
+  byCategory: Array<{ category_id: number; n: number }>; byStatus: Array<{ status: string; n: number }>;
+  byDepartment: Array<{ department: string; n: number }>; monthly: Array<{ month: string; n: number }>;
+}
+export interface InboxItem { id: number; kind: string; title: string; body: string | null; link: string | null; created_at: string; read_at: string | null }
+
+/** Sends a multipart form; repeated keys (several files) are allowed. */
+export async function postForm<T>(path: string, form: FormData): Promise<T> {
+  const token = tokenStore.get();
+  const res = await fetch(`/api${path}`, { method: 'POST', body: form, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new ApiError(res.status, Array.isArray(data?.message) ? data.message.join('. ') : data?.message ?? res.statusText) as ApiError & { data?: unknown };
+    err.data = data;
+    throw err;
+  }
+  return data as T;
+}
+
+/** A temporary local address for a protected file, for previews. Revoke it when done. */
+export async function blobUrl(path: string): Promise<string> {
+  const token = tokenStore.get();
+  const res = await fetch(`/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ApiError(res.status, data?.message ?? res.statusText);
+  }
+  return URL.createObjectURL(await res.blob());
+}

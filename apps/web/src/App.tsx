@@ -21,6 +21,8 @@ import { DocumentationDetailPage } from './pages/DocumentationDetail';
 import { VaultFilePage, VaultPage } from './pages/Vault';
 import { ReportsPage } from './pages/Reports';
 import { RemindersPage } from './pages/Reminders';
+import { RepositoryPage } from './pages/Repository';
+import { EdmsDocumentPage } from './pages/EdmsDocument';
 import type { ReactNode } from 'react';
 
 function Guard({ permission, children }: { permission?: string; children: ReactNode }) {
@@ -49,6 +51,13 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
+        <Route path="workspace" element={<Guard permission="edms.view"><RepositoryPage key="mine" mode="mine" /></Guard>} />
+        <Route path="repository" element={<Guard permission="edms.view"><RepositoryPage key="all" mode="all" /></Guard>} />
+        <Route path="repository/:id" element={<Guard permission="edms.view"><EdmsDocumentPage key={location.pathname} /></Guard>} />
+        <Route path="departments" element={<Guard permission="edms.view"><RepositoryPage key="department" mode="department" /></Guard>} />
+        <Route path="branches" element={<Guard permission="edms.view"><RepositoryPage key="branch" mode="branch" /></Guard>} />
+        <Route path="circulars" element={<Guard permission="edms.view"><RepositoryPage key="circulars" mode="circulars" /></Guard>} />
+        <Route path="archive" element={<Guard permission="edms.view"><RepositoryPage key="archive" mode="archive" /></Guard>} />
         <Route path="customers" element={<Guard permission="customers.view"><CustomersPage /></Guard>} />
         <Route path="customers/:id" element={<Guard permission="customers.view"><CustomerDetailPage key={location.pathname} /></Guard>} />
         <Route path="sanctions" element={<Guard permission="sanctions.view"><SanctionsPage /></Guard>} />

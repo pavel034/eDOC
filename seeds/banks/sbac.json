@@ -76,7 +76,15 @@
         "documentation.view",
         "reports.view",
         "reminders.view",
-        "reminders.run"
+        "reminders.run",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download",
+        "edms.archive",
+        "edms.manage_access",
+        "setup.departments.maker",
+        "setup.document-categories.maker"
       ]
     },
     {
@@ -99,7 +107,11 @@
         "vault.view",
         "vault.maker",
         "reports.view",
-        "reminders.view"
+        "reminders.view",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download"
       ]
     },
     {
@@ -122,7 +134,14 @@
         "vault.view",
         "vault.checker",
         "reports.view",
-        "reminders.view"
+        "reminders.view",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download",
+        "edms.archive",
+        "setup.departments.checker",
+        "setup.document-categories.checker"
       ]
     },
     {
@@ -142,7 +161,10 @@
         "documentation.maker",
         "vault.view",
         "vault.request",
-        "reports.view"
+        "reports.view",
+        "edms.view",
+        "edms.upload",
+        "edms.download"
       ]
     },
     {
@@ -161,7 +183,11 @@
         "documentation.checker",
         "vault.view",
         "vault.request",
-        "reports.view"
+        "reports.view",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download"
       ]
     },
     {
@@ -177,7 +203,10 @@
         "documentation.view",
         "documentation.approve_edit",
         "vault.view",
-        "reports.view"
+        "reports.view",
+        "edms.view",
+        "edms.download",
+        "edms.confidential"
       ]
     },
     {
@@ -197,7 +226,10 @@
         "documentation.view",
         "vault.view",
         "reports.view",
-        "reminders.view"
+        "reminders.view",
+        "edms.view",
+        "edms.download",
+        "edms.confidential"
       ]
     }
   ],

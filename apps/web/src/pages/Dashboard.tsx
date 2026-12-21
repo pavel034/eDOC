@@ -2,7 +2,7 @@ import { Badge, Card, Col, Empty, Row, Segmented, Statistic, Table, Tabs, Typogr
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { api, type DashboardData, type ExpiryRow } from '../api';
+import { api, type DashboardData, type EdmsStats, type ExpiryRow } from '../api';
 import { useAuth } from '../auth';
 
 const WAITING: Record<string, [string, string]> = {
@@ -30,9 +30,20 @@ function link(r: ExpiryRow) {
 }
 
 export function DashboardPage() {
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const [window, setWindow] = useState(30);
-  const { data, isLoading } = useQuery({ queryKey: ['dashboard', window], queryFn: () => api<DashboardData>(`/dashboard?window=${window}`) });
+  const credit = can('dashboard.view');
+  const { data, isLoading } = useQuery({ queryKey: ['dashboard', window], queryFn: () => api<DashboardData>(`/dashboard?window=${window}`), enabled: credit });
+  const { data: stats } = useQuery({ queryKey: ['edms', 'stats'], queryFn: () => api<EdmsStats>('/edms/stats'), enabled: can('edms.view') });
+  const byStatus = Object.fromEntries((stats?.byStatus ?? []).map((s) => [s.status, s.n]));
+  const kpis: Array<[string, number, string, string?]> = stats ? [
+    ['Total documents', stats.total - stats.archived, '/repository'],
+    ['Received today', stats.today, '/repository?sort=newest'],
+    ['Under review', byStatus.under_review ?? 0, '/repository?status=under_review'],
+    ['Pending approval', byStatus.pending_approval ?? 0, '/repository?status=pending_approval', '#d48806'],
+    ['Approved', byStatus.approved ?? 0, '/repository?status=approved', '#44803F'],
+    ['Archived', stats.archived, '/archive'],
+  ] : [];
   const today = data?.today ?? '';
   const tiles = (src: Record<string, number> | undefined, labels: Record<string, [string, string]>) =>
     Object.entries(src ?? {}).filter(([k]) => labels[k]).map(([k, n]) => (
@@ -43,8 +54,22 @@ export function DashboardPage() {
   const lists = (data?.expiry ?? []).filter((e) => e.rows.length);
   return (
     <>
-      <Typography.Title level={4}>Welcome, {me?.full_name}</Typography.Title>
-      <Typography.Text type="secondary">Work waiting</Typography.Text>
+      <Typography.Title level={4} style={{ marginTop: 0 }}>Welcome, {me?.full_name}</Typography.Title>
+      {kpis.length > 0 && (
+        <Row gutter={12} style={{ marginBottom: 8 }}>
+          {kpis.map(([label, n, to, color]) => (
+            <Col key={label} xs={12} md={8} xl={4} style={{ marginBottom: 12 }}>
+              <Link to={to}>
+                <Card size="small" hoverable className="edms-kpi" style={{ borderTop: `3px solid ${color ?? '#146152'}` }}>
+                  <Statistic title={label} value={n} styles={{ content: { color: color ?? '#146152', fontWeight: 600 } }} />
+                </Card>
+              </Link>
+            </Col>
+          ))}
+        </Row>
+      )}
+      {credit && <>
+      <Typography.Text type="secondary">Credit administration: work waiting</Typography.Text>
       <Row gutter={12} style={{ marginTop: 8 }}>{tiles(data?.waiting, WAITING)}</Row>
       <Typography.Text type="secondary">Not verified yet</Typography.Text>
       <Row gutter={12} style={{ marginTop: 8 }}>{tiles(data?.unverified, UNVERIFIED)}</Row>
@@ -69,6 +94,7 @@ export function DashboardPage() {
         )}
         {lists.length > 0 && <Typography.Text type="secondary" style={{ fontSize: 12 }}>Red: overdue. Orange: due within {window} days. The full list with export is the Total Expiry report.</Typography.Text>}
       </Card>
+      </>}
     </>
   );
 }

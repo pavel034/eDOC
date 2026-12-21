@@ -37,16 +37,19 @@ import { ReportsService } from './monitoring/reports.service';
 import { RemindersService } from './monitoring/reminders.service';
 import { SystemController } from './system/system.controller';
 import { SystemService } from './system/system.service';
+import { EdmsController, InboxController } from './edms/edms.controller';
+import { EdmsService } from './edms/edms.service';
+import { InboxService } from './edms/inbox.service';
 
 @Module({
   imports: [DbModule, JwtModule.register({ secret: config.jwtSecret })],
   controllers: [
     HealthController, AuthController, SettingsController, UsersController, GroupsController, SetupController, AuditController, CustomersController, SanctionsController,
-    DocumentationController, SscController, VaultController, MonitoringController, SystemController,
+    DocumentationController, SscController, VaultController, MonitoringController, SystemController, EdmsController, InboxController,
   ],
   providers: [
     AuditService, AccessService, MailService, SettingsService, LdapService, AuthService, UsersService, GroupsService, SetupService, CustomersService, SanctionsService, DocumentationService, SscService, VaultService,
-    ExpiryService, DashboardService, ReportsService, RemindersService, SystemService, cbsProvider,
+    ExpiryService, DashboardService, ReportsService, RemindersService, SystemService, EdmsService, InboxService, cbsProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })

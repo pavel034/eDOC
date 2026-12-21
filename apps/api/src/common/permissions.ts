@@ -43,6 +43,14 @@ const fixed: PermissionDef[] = [
   { code: 'settings.view', menu: 'Settings', action: 'view', description: 'See system settings' },
   { code: 'settings.edit', menu: 'Settings', action: 'edit', description: 'Change system settings' },
   { code: 'audit.view', menu: 'Audit log', action: 'view', description: 'See the audit log' },
+  { code: 'edms.view', menu: 'Documents', action: 'view', description: 'See documents in the repository (confidential ones only when allowed)' },
+  { code: 'edms.upload', menu: 'Documents', action: 'upload', description: 'Upload documents and new versions' },
+  { code: 'edms.edit', menu: 'Documents', action: 'edit', description: "Change a document's details" },
+  { code: 'edms.delete', menu: 'Documents', action: 'delete', description: 'Delete documents' },
+  { code: 'edms.download', menu: 'Documents', action: 'download', description: 'Download and preview document files' },
+  { code: 'edms.archive', menu: 'Documents', action: 'archive', description: 'Archive and restore documents' },
+  { code: 'edms.confidential', menu: 'Documents', action: 'confidential', description: 'See every confidential and restricted document' },
+  { code: 'edms.manage_access', menu: 'Documents', action: 'manage_access', description: 'Grant access to confidential and restricted documents' },
   { code: 'system.check', menu: 'System check', action: 'view', description: 'See go-live readiness and test email, AD and core banking' },
 ];
 
