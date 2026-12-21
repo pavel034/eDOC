@@ -5,7 +5,7 @@ body { margin: 0; background: #F5F7F8; color: #263238; }
   .auth-split .auth-hero { display: none !important; }
 }
 .edms-header-search { width: 360px; }
-@media (max-width: 900px) { .edms-header-search { width: 180px; } .edms-hide-sm { display: none !important; } }
+@media (max-width: 1100px) { .edms-header-search { width: 180px; } .edms-hide-sm { display: none !important; } }
 .edms-kpi .ant-statistic-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
 .edms-snippet { color: #5b6b73; font-size: 12px; }
 .edms-snippet mark { background: #e6f0c8; padding: 0 2px; }

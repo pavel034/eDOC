@@ -217,9 +217,9 @@ export function AppLayout() {
           >
             <Space style={{ cursor: 'pointer' }}>
               <Avatar size="small" style={{ background: '#146152' }}>{me?.full_name?.[0]?.toUpperCase() ?? <UserOutlined />}</Avatar>
-              <span className="edms-hide-sm" style={{ lineHeight: 1.2, display: 'inline-flex', flexDirection: 'column' }}>
-                <span style={{ fontWeight: 500 }}>{me?.full_name}</span>
-                <span style={{ color: '#8a9aa1', fontSize: 12 }}>{me?.home_branch_name}</span>
+              <span className="edms-hide-sm" style={{ lineHeight: 1.2, display: 'inline-flex', flexDirection: 'column', whiteSpace: 'nowrap', maxWidth: 200 }}>
+                <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>{me?.full_name}</span>
+                {screens.xl && <span style={{ color: '#8a9aa1', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis' }}>{me?.home_branch_name}</span>}
               </span>
             </Space>
           </Dropdown>

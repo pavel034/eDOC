@@ -48,6 +48,7 @@ const fixed: PermissionDef[] = [
   { code: 'edms.edit', menu: 'Documents', action: 'edit', description: "Change a document's details" },
   { code: 'edms.delete', menu: 'Documents', action: 'delete', description: 'Delete documents' },
   { code: 'edms.download', menu: 'Documents', action: 'download', description: 'Download and preview document files' },
+  { code: 'edms.approve', menu: 'Documents', action: 'approve', description: 'Mark documents approved or rejected' },
   { code: 'edms.archive', menu: 'Documents', action: 'archive', description: 'Archive and restore documents' },
   { code: 'edms.confidential', menu: 'Documents', action: 'confidential', description: 'See every confidential and restricted document' },
   { code: 'edms.manage_access', menu: 'Documents', action: 'manage_access', description: 'Grant access to confidential and restricted documents' },

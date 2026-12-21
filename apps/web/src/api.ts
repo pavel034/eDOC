@@ -354,7 +354,7 @@ export interface EdmsDocument {
   versions: EdmsVersion[];
   access: Array<{ id: number; principal_type: 'user' | 'group' | 'department'; principal_id: number; can_download: boolean; principal_name: string | null }>;
   activity: Array<{ id: number; action: string; detail: string | null; at: string; user: string | null }>;
-  can: { download: boolean; edit: boolean; upload: boolean; archive: boolean; delete: boolean; manage_access: boolean };
+  can: { download: boolean; edit: boolean; upload: boolean; archive: boolean; approve: boolean; delete: boolean; manage_access: boolean };
 }
 export interface SavedSearch { id: number; name: string; query: Record<string, string> }
 export interface EdmsStats {

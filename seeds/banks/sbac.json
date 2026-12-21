@@ -81,6 +81,7 @@
         "edms.upload",
         "edms.edit",
         "edms.download",
+        "edms.approve",
         "edms.archive",
         "edms.manage_access",
         "setup.departments.maker",
@@ -139,6 +140,7 @@
         "edms.upload",
         "edms.edit",
         "edms.download",
+        "edms.approve",
         "edms.archive",
         "setup.departments.checker",
         "setup.document-categories.checker"

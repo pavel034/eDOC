@@ -124,9 +124,19 @@ describe('EDMS document repository', () => {
     assert.equal(live.body.total, 0);
     const arch = await env.http().get('/api/edms/documents').query({ q: 'oo7', archived: 'only' }).set(auth(rm));
     assert.equal(arch.body.total, 1);
-    assert.equal((await env.http().post(`/api/edms/documents/${id}/restore`).set(auth(checker))).body.status, 'approved');
+    assert.equal((await env.http().post(`/api/edms/documents/${id}/restore`).set(auth(checker))).body.status, 'draft');
     const audit = await env.knex('audit_log').where({ entity: 'edms_document', entity_id: String(id) }).pluck('action');
     assert.deepEqual(audit.sort(), ['archive', 'restore', 'upload']);
+  });
+
+  it('lets only approvers mark a document approved or rejected', async () => {
+    const asRm = await env.http().post('/api/edms/documents').set(auth(rm)).field('category_id', String(cats.CIRCULAR)).field('status', 'approved').attach('files', Buffer.from('self approved'), 'sa.txt');
+    assert.equal(asRm.status, 403);
+    const up = await env.http().post('/api/edms/documents').set(auth(rm)).field('category_id', String(cats.CIRCULAR)).attach('files', Buffer.from('needs approval'), 'na.txt');
+    const id = up.body.created[0].id;
+    assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(manager)).send({ status: 'approved' })).status, 403);
+    assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(manager)).send({ status: 'pending_approval' })).status, 200);
+    assert.equal((await env.http().put(`/api/edms/documents/${id}`).set(auth(checker)).send({ status: 'approved' })).body.status, 'approved');
   });
 
   it('updates details, saves searches, notifies and searches globally', async () => {

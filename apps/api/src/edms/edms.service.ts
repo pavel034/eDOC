@@ -179,6 +179,7 @@ export class EdmsService {
         edit: ctx.user!.permissions.has('edms.edit') || d.owner_id === ctx.user!.id,
         upload: ctx.user!.permissions.has('edms.upload'),
         archive: ctx.user!.permissions.has('edms.archive'),
+        approve: ctx.user!.permissions.has('edms.approve'),
         delete: ctx.user!.permissions.has('edms.delete'),
         manage_access: ctx.user!.permissions.has('edms.manage_access') || d.owner_id === ctx.user!.id,
       },
@@ -213,6 +214,13 @@ export class EdmsService {
 
   private tags(t?: string[]) {
     return [...new Set((t ?? []).map((x) => String(x).trim().toLowerCase()).filter(Boolean).map((x) => x.slice(0, 50)))].slice(0, 30);
+  }
+
+  /** Approved and rejected are decisions: only holders of edms.approve may set them. */
+  private checkStatus(ctx: RequestContext, status?: string) {
+    if (status && ['approved', 'rejected'].includes(status) && !ctx.user!.permissions.has('edms.approve')) {
+      throw new ForbiddenException('Only an approver can mark a document approved or rejected');
+    }
   }
 
   /** Refreshes the full-text index of a document from its details and its newest version's text. */
@@ -261,6 +269,7 @@ export class EdmsService {
     if (!files.length) throw new BadRequestException('Choose at least one file');
     if (files.length > 1 && meta.title) meta = { ...meta, title: undefined };
     await this.validateMeta({ ...meta, title: undefined }, false);
+    this.checkStatus(ctx, meta.status);
     const exts: string[] = [];
     for (const f of files) exts.push(await this.checkFile(f));
     const hashes = files.map((f) => createHash('sha256').update(f.buffer).digest('hex'));
@@ -342,6 +351,7 @@ export class EdmsService {
     }
     if (meta.tags !== undefined) patch.tags = JSON.stringify(this.tags(meta.tags));
     if (patch.status === 'archived') throw new BadRequestException('Use Archive to archive a document');
+    if (patch.status !== d.status) this.checkStatus(ctx, patch.status);
     if ((patch.confidentiality || patch.owner_id) && !ctx.user!.permissions.has('edms.manage_access') && d.owner_id !== ctx.user!.id) {
       throw new ForbiddenException('Only the owner or an access manager can change confidentiality or ownership');
     }
@@ -361,8 +371,8 @@ export class EdmsService {
     if (!restore && d.archived_at) throw new BadRequestException('The document is already archived');
     await this.knex.transaction(async (trx) => {
       await trx('edms_document').where({ id }).update(restore
-        ? { archived_at: null, archived_by: null, status: 'approved', updated_by: ctx.user!.id, updated_at: trx.fn.now() }
-        : { archived_at: trx.fn.now(), archived_by: ctx.user!.id, status: 'archived', updated_by: ctx.user!.id, updated_at: trx.fn.now() });
+        ? { archived_at: null, archived_by: null, status: d.status_before_archive ?? 'approved', status_before_archive: null, updated_by: ctx.user!.id, updated_at: trx.fn.now() }
+        : { archived_at: trx.fn.now(), archived_by: ctx.user!.id, status: 'archived', status_before_archive: d.status, updated_by: ctx.user!.id, updated_at: trx.fn.now() });
       await this.activity(ctx, id, restore ? 'restore' : 'archive', undefined, trx);
       await this.audit.log(ctx, restore ? 'restore' : 'archive', 'edms_document', id, { status: d.status }, null, trx);
     });
