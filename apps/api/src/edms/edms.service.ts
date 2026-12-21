@@ -333,7 +333,9 @@ export class EdmsService {
         document_id: id, version_no: no, file_name: name, mime_type: (file.mimetype || 'application/octet-stream').slice(0, 100), size_bytes: file.size,
         sha256, storage_path: rel, text_content: text, text_status: status, note: note?.slice(0, 1000) ?? null, uploaded_by: ctx.user!.id,
       });
-      await trx('edms_document').where({ id }).update({ current_version: no, updated_by: ctx.user!.id, updated_at: trx.fn.now() });
+      // A changed file needs a fresh decision.
+      const docStatus = ['approved', 'rejected'].includes(d.status) ? 'under_review' : d.status;
+      await trx('edms_document').where({ id }).update({ current_version: no, status: docStatus, updated_by: ctx.user!.id, updated_at: trx.fn.now() });
       await this.reindex(trx, id);
       await this.activity(ctx, id, 'version', `v${no}: ${name}${note ? ` (${note})` : ''}`, trx);
       await this.audit.log(ctx, 'new_version', 'edms_document', id, { version: last?.version_no }, { version: no, file_name: name, sha256 }, trx);
@@ -351,7 +353,12 @@ export class EdmsService {
     }
     if (meta.tags !== undefined) patch.tags = JSON.stringify(this.tags(meta.tags));
     if (patch.status === 'archived') throw new BadRequestException('Use Archive to archive a document');
-    if (patch.status !== d.status) this.checkStatus(ctx, patch.status);
+    if (patch.status !== d.status) {
+      this.checkStatus(ctx, patch.status);
+      if (['approved', 'rejected'].includes(patch.status) && d.created_by === ctx.user!.id) {
+        throw new ForbiddenException('A different person must approve or reject a document you uploaded');
+      }
+    }
     if ((patch.confidentiality || patch.owner_id) && !ctx.user!.permissions.has('edms.manage_access') && d.owner_id !== ctx.user!.id) {
       throw new ForbiddenException('Only the owner or an access manager can change confidentiality or ownership');
     }
