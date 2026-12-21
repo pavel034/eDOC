@@ -137,6 +137,12 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     assert.equal(withTpl.status, 201, JSON.stringify(withTpl.body));
     const deeds = (withTpl.body.live.items as Line[]).filter((i) => titles[i.document_title_id] === 'MORTGAGE_DEED').map((i) => `${i.section}:${i.section_ref}`).sort();
     assert.deepEqual(deeds, ['security:s1', 'security:s2']);
+    // a policy list picked as the template applies where it belongs (borrower), not under General
+    const borrowerTpl = (await env.knex('checklist_template').where({ code: 'ANX_BORROWER_COMPANY' }).first()).id;
+    const picked = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await sanction('SBAC/ANX/6', false, borrowerTpl) });
+    assert.equal(picked.status, 201, JSON.stringify(picked.body));
+    const inc = (picked.body.live.items as Line[]).filter((i) => titles[i.document_title_id] === 'ANX_A4_4');
+    assert.deepEqual(inc.map((i) => i.section), ['borrower']);
     assert.equal(cfind('ANX_B7_1', 'facility', 'f2').length, 0, 'no term loan on the renewal');
 
     // a checklist made before the groups existed: the policy fills in what is missing and moves General lines to their collateral

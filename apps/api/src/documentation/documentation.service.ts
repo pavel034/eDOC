@@ -461,9 +461,12 @@ export class DocumentationService {
     const all = facilities.map((f) => f.key as string);
     const main = facilities.filter((f) => !f.parent_facility_id).map((f) => f.key as string);
     const parts: TemplatePart[] = [];
-    if (picked) parts.push({ template: picked, facilityKeys: all, section: 'general', ref: null, yields: true });
     const auto = await trx('setting').where({ key: 'checklist.auto_templates' }).first();
-    if (auto && auto.value === false) return parts;
+    const autoOn = !(auto && auto.value === false);
+    // A policy list picked as the sanction's template (e.g. the individual borrower list) is applied where it belongs,
+    // like the automatic ones; only a manual template (or any, with automatic templates off) goes under General.
+    if (picked && (picked.applies_to === 'manual' || !autoOn)) parts.push({ template: picked, facilityKeys: all, section: 'general', ref: null, yields: true });
+    if (!autoOn) return parts;
     const customer = await trx('customer').where({ id: customerId }).first('customer_type');
     const securities = await trx('security as s').join('security_type as t', 't.id', 's.security_type_id').where('s.sanction_id', sanctionId)
       .orderBy(['s.sort_order', 's.id']).select('s.id', 's.key', 't.code');
@@ -472,7 +475,7 @@ export class DocumentationService {
       : [];
     const templates = await trx('checklist_template').whereNotNull('verified_at').where('is_active', true).whereNot('applies_to', 'manual').orderBy('code');
     const codesOf = (t: Row) => (Array.isArray(t.applies_codes) ? t.applies_codes : []) as string[];
-    const others = templates.filter((t) => !(picked && t.id === picked.id));
+    const others = templates.filter((t) => !(picked && t.id === picked.id && picked.applies_to === 'manual'));
     for (const t of others.filter((x) => x.applies_to === 'always')) parts.push({ template: t, facilityKeys: main, section: 'general', ref: null });
     for (const t of others.filter((x) => x.applies_to === 'customer_type' && codesOf(x).includes(customer?.customer_type))) {
       parts.push({ template: t, facilityKeys: main, section: 'borrower', ref: null });
@@ -543,7 +546,16 @@ export class DocumentationService {
     const specific = new Set<number>();
     const general = new Set<number>();
     for (const t of templates) for (const id of await ids(t)) (t.applies_to === 'security_type' ? specific : general).add(id);
-    return new Set([...specific].filter((id) => !general.has(id)));
+    const only = (id: number) => specific.has(id) && !general.has(id);
+    // A manual template that asks for a property document (e.g. Mortgage-backed facilities: mortgage deed) makes its
+    // other documents found nowhere else (e.g. valuation report) property documents too.
+    const manual = await trx('checklist_template').whereNotNull('verified_at').where({ is_active: true, applies_to: 'manual' });
+    const extra: number[] = [];
+    for (const t of manual) {
+      const list = await ids(t);
+      if (list.some(only)) extra.push(...list.filter((id) => !general.has(id)));
+    }
+    return new Set([...specific].filter(only).concat(extra));
   }
 
   /**
@@ -559,15 +571,17 @@ export class DocumentationService {
     const usedF = new Set<string>();
     for (const f of fFrom) {
       map.set(`label:facility:${f.key}`, { key: f.name });
-      const m = fTo.find((t) => t.facility_type_id === f.facility_type_id && !usedF.has(t.key));
-      if (m) { usedF.add(m.key); map.set(`facility:${f.key}`, { key: m.key }); }
+      // only when exactly one facility of that type is on each sanction: two term loans can't be told apart
+      const m = fTo.filter((t) => t.facility_type_id === f.facility_type_id && !usedF.has(t.key));
+      const rivals = fFrom.filter((y) => y !== f && y.facility_type_id === f.facility_type_id);
+      if (m.length === 1 && rivals.length === 0) { usedF.add(m[0].key); map.set(`facility:${f.key}`, { key: m[0].key }); }
     }
     const sFrom = await trx('security').where({ sanction_id: fromSanction }).orderBy(['sort_order', 'id']);
     const sTo = await trx('security').where({ sanction_id: toSanction }).orderBy(['sort_order', 'id']);
     const usedS = new Set<string>();
     const deed = (x: Row) => norm(x.deed_no);
     const pair = (x: Row, t: Row) => { usedS.add(t.key as string); map.set(`security:${x.key}`, { key: t.key as string }); };
-    for (const x of sFrom) map.set(`label:security:${x.key}`, { key: String(x.description) });
+    for (const x of sFrom) map.set(`label:security:${x.key}`, { key: `${x.description}${x.deed_no ? `, deed ${x.deed_no}` : ''}` });
     // 1. same deed number, whatever the wording
     for (const x of sFrom) {
       if (!deed(x)) continue;
