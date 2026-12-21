@@ -507,7 +507,8 @@ export class DocumentationService {
     const policyTop = new Set(policy.filter((l) => isTop(l.section)).map((l) => l.document_title_id));
     // Lines made before the groups existed sit under General. Where the policy wants that document under a facility or
     // collateral, the existing line moves to the first one that lacks it, keeping its status and files; the rest get new lines.
-    const movable = current.items.filter((i) => isTop(i.section) && !policyTop.has(i.document_title_id));
+    // A line carried from an earlier sanction may be another property's document: it is never moved under a property.
+    const movable = current.items.filter((i) => isTop(i.section) && !policyTop.has(i.document_title_id) && !i.carried_from_item_id);
     const move: Array<{ key: string; section: DocSection; section_ref: string | null; facility_keys: string[] }> = [];
     const add: Array<Omit<DocItemDto, 'key'>> = [];
     for (const { key: _key, ...l } of policy) {
@@ -526,6 +527,23 @@ export class DocumentationService {
       }
     }
     return { add, move };
+  }
+
+  /** Property documents: titles the policy lists only under a security type (e.g. mortgage deed), never elsewhere. */
+  private async propertyOnlyTitles(trx: Knex.Transaction) {
+    const templates = await trx('checklist_template').whereNotNull('verified_at').where('is_active', true).whereIn('applies_to', ['facility_type', 'security_type', 'always', 'customer_type']);
+    const ids = async (t: Row) => {
+      const out: number[] = [];
+      for (const l of (Array.isArray(t.items) ? t.items : []) as Array<{ document_title_id?: number; title_code?: string }>) {
+        const row = l.document_title_id ? { id: l.document_title_id } : await trx('document_title').where({ code: l.title_code }).first('id');
+        if (row) out.push(row.id as number);
+      }
+      return out;
+    };
+    const specific = new Set<number>();
+    const general = new Set<number>();
+    for (const t of templates) for (const id of await ids(t)) (t.applies_to === 'security_type' ? specific : general).add(id);
+    return new Set([...specific].filter((id) => !general.has(id)));
   }
 
   /**
@@ -547,19 +565,31 @@ export class DocumentationService {
     const sFrom = await trx('security').where({ sanction_id: fromSanction }).orderBy(['sort_order', 'id']);
     const sTo = await trx('security').where({ sanction_id: toSanction }).orderBy(['sort_order', 'id']);
     const usedS = new Set<string>();
+    const deed = (x: Row) => norm(x.deed_no);
+    const pair = (x: Row, t: Row) => { usedS.add(t.key as string); map.set(`security:${x.key}`, { key: t.key as string }); };
+    for (const x of sFrom) map.set(`label:security:${x.key}`, { key: String(x.description) });
+    // 1. same deed number, whatever the wording
     for (const x of sFrom) {
-      map.set(`label:security:${x.key}`, { key: String(x.description) });
-      const same = (t: Row) => t.security_type_id === x.security_type_id && !usedS.has(t.key as string) && (
-        (norm(x.deed_no) !== '' && norm(x.deed_no) === norm(t.deed_no))
-        || (norm(x.description) === norm(t.description) && (norm(x.location) === '' || norm(t.location) === '' || norm(x.location) === norm(t.location))));
-      const m = sTo.find(same);
-      if (m) { usedS.add(m.key); map.set(`security:${x.key}`, { key: m.key }); }
+      if (!deed(x)) continue;
+      const m = sTo.filter((t) => t.security_type_id === x.security_type_id && !usedS.has(t.key) && deed(t) === deed(x));
+      if (m.length === 1) pair(x, m[0]);
+    }
+    // 2. same description and location, only when exactly one property on each side fits and no deed numbers conflict
+    const descOf = (x: Row) => `${x.security_type_id}|${norm(x.description)}|${norm(x.location)}`;
+    const fits = (x: Row, t: Row) => t.security_type_id === x.security_type_id && norm(t.description) === norm(x.description)
+      && (norm(x.location) === '' || norm(t.location) === '' || norm(x.location) === norm(t.location))
+      && !(deed(x) && deed(t) && deed(x) !== deed(t));
+    for (const x of sFrom) {
+      if (map.has(`security:${x.key}`)) continue;
+      const m = sTo.filter((t) => !usedS.has(t.key) && fits(x, t));
+      const rivals = sFrom.filter((y) => y !== x && !map.has(`security:${y.key}`) && (descOf(y) === descOf(x) || m.some((t) => fits(y, t))));
+      if (m.length === 1 && rivals.length === 0) pair(x, m[0]);
     }
     return map;
   }
 
   async create(ctx: RequestContext, dto: CreateDocumentationDto) {
-    const leftOut: string[] = [];
+    const leftOut: Array<{ title: string; part: string; status: DocStatus; files: number }> = [];
     const id = await this.knex.transaction(async (trx) => {
       const sanction = await this.visibleSanction(ctx, dto.sanction_id, trx);
       if (!sanction.verified_at) throw new BadRequestException('Verify the sanction before preparing its checklist');
@@ -579,18 +609,31 @@ export class DocumentationService {
         const rank: Record<string, number> = { obtained: 0, waived: 1, deferred: 2, inadequate: 3, pending: 4 };
         const byPart = new Map<string, DocItemDto>();
         const names = await this.titleNames(srcAgg.items.map((i) => i.document_title_id));
+        const propertyTitles = await this.propertyOnlyTitles(trx);
+        const fileCounts = new Map((await trx('doc_file').where({ documentation_id: src.id }).groupBy('item_key').select('item_key').count('* as n'))
+          .map((r) => [r.item_key as string, Number(r.n)]));
+        const links = await trx('security_facility as sf').join('security as x', 'x.id', 'sf.security_id').join('facility as f', 'f.id', 'sf.facility_id')
+          .where('x.sanction_id', sanction.id).select('x.key as security_key', 'f.key as facility_key');
         for (const it of srcAgg.items) {
           const specific = it.section === 'facility' || it.section === 'security';
           const ref = specific ? refMap.get(`${it.section}:${it.section_ref}`)?.key ?? null : null;
-          if (specific && !ref) {
-            // its facility or property is not on the new sanction (or can't be told apart): never carry it to another one
-            leftOut.push(`${names.get(it.document_title_id) ?? 'Document'} (${refMap.get(`label:${it.section}:${it.section_ref}`)?.key ?? it.section_ref})`);
+          // Its facility or property is not on the new sanction (or can't be told apart): never carry it to another one.
+          // A General line of a property document (made before the groups existed) has no known property either.
+          const unknownProperty = !specific && (it.section ?? 'general') === 'general' && propertyTitles.has(it.document_title_id);
+          if ((specific && !ref) || unknownProperty) {
+            const files = [it.key, ...it.sub_items.map((x) => x.key)].reduce((n, k) => n + (fileCounts.get(k) ?? 0), 0);
+            leftOut.push({
+              title: names.get(it.document_title_id) ?? 'Document', status: it.status, files,
+              part: unknownProperty ? 'General (property not recorded)' : refMap.get(`label:${it.section}:${it.section_ref}`)?.key ?? String(it.section_ref),
+            });
             continue;
           }
           const section: DocSection = ref ? it.section : it.section === 'borrower' ? 'borrower' : 'general';
           const line: DocItemDto = {
             ...it, section, section_ref: ref,
-            facility_keys: section === 'facility' && ref ? [ref] : facilityKeys,
+            facility_keys: section === 'facility' && ref ? [ref]
+              : section === 'security' && ref ? links.filter((l) => l.security_key === ref).map((l) => l.facility_key as string)
+              : facilityKeys,
             carried_from_item_id: srcItems.find((s) => s.key === it.key)!.id,
           };
           const k = `${it.document_title_id}|${section}|${ref ?? ''}`;

@@ -95,7 +95,7 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     const cfind = (code: string, section: string, ref: string | null = null) => citems.filter((i) => titles[i.document_title_id] === code && i.section === section && i.section_ref === ref);
     assert.equal(cfind('MORTGAGE_DEED', 'security', 's1').length, 1, 'the land on the renewal keeps its mortgage deed');
     assert.equal(cfind('MORTGAGE_DEED', 'general').length, 0, 'a deed is never moved to General or to another property');
-    assert.ok(carried.body.carry_left_out.some((x: string) => /Land at Savar/.test(x)), 'the maker is told what was left out');
+    assert.ok(carried.body.carry_left_out.some((x: { part: string }) => /Land at Savar/.test(x.part)), 'the maker is told what was left out');
     const oldLines = await env.knex('doc_item').where({ documentation_id: d.body.id }).whereNull('parent_item_id');
     const oldDeed = (ref: string) => oldLines.find((l) => l.document_title_id === find('MORTGAGE_DEED', 'security', ref)[0].document_title_id && l.section_ref === ref).id;
     assert.equal((await env.knex('doc_item').where({ documentation_id: carried.body.id, section: 'security', section_ref: 's1', document_title_id: find('MORTGAGE_DEED', 'security', 's1')[0].document_title_id }).first()).carried_from_item_id, oldDeed('s1'));
@@ -104,7 +104,32 @@ describe('reference lists from the CRM policy and SBS guidelines', () => {
     const carried2 = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: renewal2, carry_from_documentation_id: d.body.id });
     assert.equal(carried2.status, 201, JSON.stringify(carried2.body));
     assert.equal((await env.knex('doc_item').where({ documentation_id: carried2.body.id, section: 'security', section_ref: 's1', document_title_id: find('MORTGAGE_DEED', 'security', 's1')[0].document_title_id }).first()).carried_from_item_id, oldDeed('s2'), 'Savar deed goes to Savar');
-    assert.ok(carried2.body.carry_left_out.some((x: string) => /Land at Gulshan/.test(x)));
+    assert.ok(carried2.body.carry_left_out.some((x: { part: string }) => /Land at Gulshan/.test(x.part)));
+
+    assert.deepEqual(cfind('MORTGAGE_DEED', 'security', 's1')[0].facility_keys, ['f1'], 'covers the facilities the property secures on the renewal');
+
+    // two properties with the same wording: told apart by deed number, never by order
+    const land = await id('security_type', 'LAND_BUILDING');
+    const twin = async (ref: string, lands: Array<[string, string]>) => {
+      const x = await env.http().post('/api/sanctions').set(auth(rm)).send({
+        customer_id: c.body.id, proposal_type: 'renewal', sanction_ref: ref, sanction_date: '2026-12-01',
+        facilities: [{ key: 'f1', facility_type_id: await id('facility_type', 'TL'), limit_amount: 1_000_000 }],
+        securities: lands.map(([key, deedNo]) => ({ key, security_type_id: land, charge_type: 'registered_mortgage', description: 'Land and building', deed_no: deedNo, facility_keys: ['f1'] })),
+      });
+      assert.equal(x.status, 201, JSON.stringify(x.body));
+      await env.http().post(`/api/sanctions/${x.body.id}/submit`).set(auth(rm));
+      await env.http().post(`/api/sanctions/${x.body.id}/verify`).set(auth(manager));
+      return x.body.id as number;
+    };
+    const t1 = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await twin('SBAC/TW/1', [['a', 'D-1'], ['b', 'D-2']]) });
+    await env.http().post(`/api/documentation/${t1.body.id}/submit`).set(auth(rm)).send({ version: t1.body.version });
+    await env.http().post(`/api/documentation/${t1.body.id}/verify`).set(auth(manager)).send({ version: t1.body.version + 1 });
+    const deedId = (await env.knex('document_title').where({ code: 'MORTGAGE_DEED' }).first()).id;
+    const t1Deed = async (ref: string) => (await env.knex('doc_item').where({ documentation_id: t1.body.id, section_ref: ref, document_title_id: deedId }).first()).id;
+    const t2 = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await twin('SBAC/TW/2', [['z', 'D-2']]), carry_from_documentation_id: t1.body.id });
+    assert.equal((await env.knex('doc_item').where({ documentation_id: t2.body.id, section_ref: 'z', document_title_id: deedId }).first()).carried_from_item_id, await t1Deed('b'));
+    const t3 = await env.http().post('/api/documentation').set(auth(rm)).send({ sanction_id: await twin('SBAC/TW/3', [['z', '']]), carry_from_documentation_id: t1.body.id });
+    assert.equal(await env.knex('doc_item').where({ documentation_id: t3.body.id, document_title_id: deedId }).first(), undefined, 'two old lands fit the wording: neither is guessed');
 
     // a template picked on the sanction gives way: its mortgage deed goes under each property
     const mortgageTpl = (await env.knex('checklist_template').where({ code: 'MORTGAGE' }).first()).id;

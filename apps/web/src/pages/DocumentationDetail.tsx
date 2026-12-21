@@ -629,13 +629,27 @@ export function SanctionDocumentationTab({ sanctionId, verified, closed, templat
   });
   const create = useMutation({
     mutationFn: (v: { checklist_template_id?: number; carry_from_documentation_id?: number }) =>
-      api<Documentation & { carry_left_out?: string[] }>('/documentation', { body: { sanction_id: sanctionId, ...v } }),
+      api<Documentation & { carry_left_out?: Array<{ title: string; part: string; status: DocStatus; files: number }> }>('/documentation', { body: { sanction_id: sanctionId, ...v } }),
     onSuccess: (d) => {
       qc.invalidateQueries({ queryKey: ['documentation'] });
-      if (d.carry_left_out?.length) {
+      const left = d.carry_left_out ?? [];
+      if (left.length) {
+        // documents already obtained or with files matter most; plain pending lines are only counted per property
+        const important = left.filter((x) => x.files > 0 || x.status !== 'pending');
+        const rest = new Map<string, number>();
+        for (const x of left) if (!important.includes(x)) rest.set(x.part, (rest.get(x.part) ?? 0) + 1);
         modal.warning({
-          title: 'Checklist prepared. Some documents were not carried forward',
-          content: <>These belong to a facility or property that is not on this sanction, or could not be matched to one (same deed no., or same description and location). They stay on the earlier checklist; add them here if they still apply.<ul style={{ marginTop: 8 }}>{d.carry_left_out.map((x, n) => <li key={n}>{x}</li>)}</ul></>,
+          width: 620,
+          title: `Checklist prepared. ${left.length} document(s) were not carried forward`,
+          content: (
+            <>
+              <p>They belong to a facility or property that is not on this sanction, or that could not be matched to one with certainty (same deed no., or one property with the same description and location). They stay on the earlier checklist. Add them here if they still apply, and check each property's deed.</p>
+              {important.length > 0 && <><Typography.Text strong>Obtained or with files</Typography.Text>
+                <ul style={{ maxHeight: 220, overflow: 'auto' }}>{important.map((x, n) => <li key={n}>{x.title} · {x.part} · {DOC_STATUS[x.status].label}{x.files ? ` · ${x.files} file(s)` : ''}</li>)}</ul></>}
+              {rest.size > 0 && <><Typography.Text strong>Pending, no files</Typography.Text>
+                <ul>{[...rest].map(([part, n]) => <li key={part}>{part}: {n} document(s)</li>)}</ul></>}
+            </>
+          ),
         });
       } else message.success('Checklist prepared');
       navigate(`/documentation/${d.id}`);
