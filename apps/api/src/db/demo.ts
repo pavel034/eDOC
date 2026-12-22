@@ -177,6 +177,7 @@ export async function loadDemo(knex: Knex, opts: { allowProduction?: boolean; lo
     const template = await ids('checklist_template');
     const rating = await ids('rating_type');
     const titles = Object.fromEntries((await knex('document_title').select('id', 'code')).map((t) => [t.id, t.code as string]));
+    const hasExpiry = new Set((await knex('document_title').where('has_expiry', true).select('id')).map((t) => t.id as number));
     const location = (await knex('vault_location').whereNotNull('verified_at').orderBy('id').first())?.id;
 
     let seq = 0;
@@ -244,7 +245,8 @@ export async function loadDemo(knex: Knex, opts: { allowProduction?: boolean; lo
       const doc = await as(rmUser, 'POST', '/documentation', { sanction_id: sanction.id });
       summary.checklists++;
       if (s.doc === 'draft') continue;
-      const obtained = (i: Json, ago = 35) => ({ ...i, status: 'obtained', obtained_date: addDays(today, -ago) });
+      // Annexure-1 titles that expire (e.g. rent receipt) need an expiry date once obtained
+      const obtained = (i: Json, ago = 35) => ({ ...i, status: 'obtained', obtained_date: addDays(today, -ago), ...(hasExpiry.has(i.document_title_id as number) ? { expiry_date: addDays(today, 300) } : {}) });
       let held = false;
       const items = (doc.live.items as Json[]).map((i) => {
         const code = titles[i.document_title_id];
