@@ -1,0 +1,8 @@
+code,name,parent_code,notes
+1008,Standard-0,,1. Unclassified Loans > a) | 5th edition code: 5
+1009,Standard-1,,1. Unclassified Loans > b) | 5th edition code: 6
+1010,Standard-2,,1. Unclassified Loans > c) | 5th edition code: 7
+1002,Special Mentioned Account (SMA),,1. Unclassified Loans > d) | 5th edition code: 1
+1003,Substandard (SS),,2. Classified Loans > a) | 5th edition code: 2
+1004,Doubtful (DF),,2. Classified Loans > b) | 5th edition code: 3
+1005,Bad/Loss (BL),,2. Classified Loans > c) | 5th edition code: 4

@@ -5,7 +5,7 @@ import { AuditService } from '../common/audit.service';
 import type { RequestContext } from '../common/auth-user';
 
 /** Settings the sign-in page may show before anyone signs in. */
-const PUBLIC_KEYS = ['bank.name', 'bank.short_name', 'bank.logo_url', 'bank.terminology', 'bank.banking_modes', 'auth.ad_enabled'];
+const PUBLIC_KEYS = ['bank.product_name', 'bank.tagline', 'bank.name', 'bank.short_name', 'bank.logo_url', 'bank.terminology', 'bank.banking_modes', 'auth.ad_enabled'];
 
 @Injectable()
 export class SettingsService {

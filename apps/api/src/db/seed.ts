@@ -16,6 +16,42 @@ export interface BankSeed {
   groups: Array<{ code: string; name: string; description?: string; all_branches?: boolean; permissions: string[] }>;
   lists?: Record<string, Array<Record<string, unknown>>>;
   codeValues?: Record<string, Array<{ code: string; name: string }>>;
+  /** Code values loaded from CSV files (columns code,name,parent_code,notes), by code type; paths are relative to the seed file. */
+  codeFiles?: Record<string, string>;
+}
+
+/** Minimal RFC 4180 CSV reader: quoted fields, doubled quotes, commas and line breaks inside quotes. */
+export function parseCsv(text: string): Array<Record<string, string>> {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+  const src = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (quoted) {
+      if (c === '"' && src[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && src[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some((v) => v !== '')) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((v) => v !== '')) rows.push(row);
+  const [header, ...data] = rows;
+  return data.map((r) => Object.fromEntries(header.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
+}
+
+/** The heading path of an SBS code ("A. Agriculture > 1 Crops"), without the extra notes after " | ". */
+function groupPath(notes: string): string | null {
+  const first = notes.split(' | ')[0].trim();
+  return first && !/^(5th edition|SME code|Fixed assets|Old code)/i.test(first) && /[>]|^[A-Z0-9]+[.)]?\s/.test(first) ? first.slice(0, 500) : null;
 }
 
 /** Keep the permission table in step with the catalogue in code. Safe to run on every start. */
@@ -53,7 +89,8 @@ export function expandPermissions(patterns: string[]): string[] {
  * so it is safe to re-run after an upgrade to pick up new defaults.
  */
 export async function seedBank(knex: Knex, bank = config.bankSeed, file?: string): Promise<void> {
-  const seed: BankSeed = JSON.parse(fs.readFileSync(file ?? resolveSeedFile(bank), 'utf8'));
+  const seedFile = file ?? resolveSeedFile(bank);
+  const seed: BankSeed = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
   await syncPermissions(knex);
   const verified = { status: 'verified', verified_at: knex.fn.now() };
 
@@ -84,6 +121,23 @@ export async function seedBank(knex: Knex, bank = config.bankSeed, file?: string
     for (const v of values) {
       await knex('code_value')
         .insert({ code_type_id: type.id, code: v.code, name: v.name, sort_order: (order += 10), ...verified })
+        .onConflict(['code_type_id', 'code'])
+        .ignore();
+    }
+  }
+
+  for (const [typeCode, rel] of Object.entries(seed.codeFiles ?? {})) {
+    const type = await knex('code_type').where({ code: typeCode }).first();
+    if (!type) throw new Error(`Seed code file refers to unknown code type ${typeCode}`);
+    const rows = parseCsv(fs.readFileSync(path.resolve(path.dirname(seedFile), rel), 'utf8'));
+    let order = 0;
+    for (const r of rows) {
+      if (!r.code || !r.name) continue;
+      await knex('code_value')
+        .insert({
+          code_type_id: type.id, code: r.code, name: r.name.slice(0, 500), parent_code: r.parent_code || null,
+          group_path: groupPath(r.notes ?? ''), notes: r.notes || null, sort_order: (order += 10), ...verified,
+        })
         .onConflict(['code_type_id', 'code'])
         .ignore();
     }

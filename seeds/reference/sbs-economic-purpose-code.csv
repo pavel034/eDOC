@@ -1,0 +1,149 @@
+code,name,parent_code,notes
+1101,"Food Crops (Paddy, Wheat, Maize, Corn etc.)",,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1102,"Cash Crops (Jute, Cotton, Tobacco, Sugarcane, Grass etc.)",,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1103,"Lentils (Mug, Masur, Kalai etc.)",,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1104,"Oil Seeds (Soybean, Mustard oil, Peanut etc.)",,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1105,"Spices (Onion, Garlic, Ginger etc.)",,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1107,Vegetables and Vegetables seeds,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1108,Salt,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1109,Medicinal Plants/Herbs,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1117,Flowers,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1119,Other Crops,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > a) Cultivation"
+1121,Tea,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1122,Rubber,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1123,Sericulture,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1124,"Horticulture (Mango, Banana, Pine apple, Coconut etc.)",,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1125,Apiculture,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1126,Tissue Culture,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1127,Nursery,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1129,Other Plantations,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > b) Plantation"
+1131,Shallow/Deep Tube Well (Including Solar Energy Pump),,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1132,Low Lift Pumps/Other Pumps,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1133,Tractors/Power Tillers,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1134,Ploughing Cattle,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1135,Bio-gas Plant,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1136,Green House,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1137,Crop/Dairy storage,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1138,Combine Harvester/Thresher/Reaper/Processing Machines,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1139,Other Machineries and Implements,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > c) Agricultural Machineries and Implements"
+1140,"Feed, Fertilizers and Pesticides",,"A. Agriculture, Fishing and Forestry > 1 Agriculture"
+1151,Dairy Farming,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > e) Livestock"
+1152,Poultry Farming,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > e) Livestock"
+1153,Purchase/development/rearing of Cattle/Goat,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > e) Livestock"
+1159,Other Livestock.,,"A. Agriculture, Fishing and Forestry > 1 Agriculture > e) Livestock"
+1160,Agricultural/Dairy/Poultry Product Preservation in Cold Storage,,"A. Agriculture, Fishing and Forestry > 1 Agriculture"
+1170,Agriculture Loan Disbursed through NGOs,,"A. Agriculture, Fishing and Forestry > 1 Agriculture"
+1210,Inland Fishing/Fisheries (Other than Shrimp Culture) including pond fishing,,"A. Agriculture, Fishing and Forestry > 2 Fishing"
+1220,Marine Fishing,,"A. Agriculture, Fishing and Forestry > 2 Fishing"
+1240,Shrimp/Prawn Culture (including hatchery),,"A. Agriculture, Fishing and Forestry > 2 Fishing"
+1250,"Purchase of Fishing Equipments (Trawler, Boat, Net etc.)",,"A. Agriculture, Fishing and Forestry > 2 Fishing"
+1290,Other Fishing,,"A. Agriculture, Fishing and Forestry > 2 Fishing"
+1300,Forestry and Logging,,"A. Agriculture, Fishing and Forestry"
+2000,Industrial Credit (Large Industry),,B. Industry > 1 Term Loan ( Other than Working Capital Financing)
+2010,Industrial Credit (Small and Medium Industry),,B. Industry > 1 Term Loan ( Other than Working Capital Financing)
+2020,Industrial Credit (Cottage and Micro Industry),,B. Industry > 1 Term Loan ( Other than Working Capital Financing)
+2030,Service Industries,,B. Industry > 1 Term Loan ( Other than Working Capital Financing)
+3000,Industrial Credit (Large Industry),,B. Industry > 2 Working Capital Financing (Excluding Export & Import Financing)
+3210,Industrial Credit (Small and Medium Industry),,B. Industry > 2 Working Capital Financing (Excluding Export & Import Financing)
+3220,Industrial Credit (Cottage and Micro Industry),,B. Industry > 2 Working Capital Financing (Excluding Export & Import Financing)
+3310,Service Industries,,B. Industry > 2 Working Capital Financing (Excluding Export & Import Financing)
+2080,CMSME loan disbursed through NGO,,B. Industry
+4100,Housing (Commercial) for Developer/Contractor,,C. Construction
+4230,"Infrastructure Development (Road, Culvert, Bridge, Tower etc.)",,C. Construction
+4250,Renovation or Repairing or Extension of Commercial Buildings,,C. Construction
+4300,"Commercial Building (Market, Factory, Hotel, Cold storage, Ware- house etc.)",,C. Construction
+4400,Establishment of Solar panel,,C. Construction
+4500,Effluent Treatment Plant,,C. Construction
+4600,Loan against Work Order/Pay Order/Earnest Money (For Construction purpose Only),,C. Construction
+5300,Water-works,,C. Construction
+5310,Sanitary Services,,C. Construction
+5311,Agricultural infrastructure construction (Cow/Poultry shed etc.),,C. Construction
+6100,Road Transport (excluding Personal vehicle & Lease finance),,D. Transport
+6200,Water Transport (excluding Fishing Boats),,D. Transport
+6300,Air Transport,,D. Transport
+8111,Wholesale Trading,,"E. Trade & Commerce > 1 Wholesale and Retail Trade (CC, OD etc.)"
+8112,Retail Trading,,"E. Trade & Commerce > 1 Wholesale and Retail Trade (CC, OD etc.)"
+8120,Other Commercial lending,,"E. Trade & Commerce > 1 Wholesale and Retail Trade (CC, OD etc.)"
+8210,Jute,,E. Trade & Commerce > 2 Procurement by Government
+8220,Paddy/Rice,,E. Trade & Commerce > 2 Procurement by Government
+8230,Wheat,,E. Trade & Commerce > 2 Procurement by Government
+8240,Pulses,,E. Trade & Commerce > 2 Procurement by Government
+8250,Edible Oil,,E. Trade & Commerce > 2 Procurement by Government
+8260,Sugar,,E. Trade & Commerce > 2 Procurement by Government
+8270,Onion/Garlic/Ginger/Spice,,E. Trade & Commerce > 2 Procurement by Government
+8280,Fertilizer & Seeds,,E. Trade & Commerce > 2 Procurement by Government
+8290,Other Crops/Commodities,,E. Trade & Commerce > 2 Procurement by Government
+8311,Raw Jute,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8312,Jute Goods,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8320,Tea,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8330,Hides and Skins,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8340,Ready-made Garments (Knitwear and Woven Garments),,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8350,Leather and leather products,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8360,Textile and textile products (Home textiles and others),,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8391,"Fish, Shrimps, Prawns etc.",,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8392,Handicrafts,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8393,"Frozen foods (Fruits, Vegetables etc.)",,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8394,Medicines,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8395,Bicycles and related accessories,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8380,Other Exported Items,,"E. Trade & Commerce > 3 Export Financing (PC, ECC etc.)"
+8401,Food Items,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8402,"Fuel Petroleum, Petroleum Products, LPG, LNG, Crude Oil, Furnace Oil etc.",,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8403,Machineries and Implements,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8404,Textile and Textile Products,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8405,Electric and Electronic Goods & Spares,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8406,"Sanitary Goods Including Tiles, Stones & Clinkers",,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8407,Cosmetics & Crockeries,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8408,Medicine and Surgical Instruments,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8410,New Automobiles/Vehicles,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8411,Reconditioned Automobiles/Vehicles,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8412,Chemicals (except Medicine),,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8413,"Iron, Steel and Other Base Metals and Products",,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8414,Paper and Printed Papers,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8415,Computer and Accessories,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8416,Wood & Logging,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8417,Plastic & Plastic Products (including toys),,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8418,Leather and Leather products,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8419,Poultry feeds,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8420,Cattle feeds,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8421,Coal,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8422,Ship,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8423,Fish Feed/Fishing equipment,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8424,Rubber and Rubber Products,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8426,Fertilizer,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8427,Spares and Parts of Automobiles and Machine,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8499,Other Imported Items,,"E. Trade & Commerce > 4 Import Financing (LIM, LTR, TR etc.)"
+8506,Share Trading,,E. Trade & Commerce
+8507,Lease Financing/Leasing,,E. Trade & Commerce
+8508,OD/Term/Demand Loan against Work Order/Pay Order/Earnest money for importer/exporter/wholesale/trading concern/imported raw materials/tender bid (Other than construction),,E. Trade & Commerce
+9101,Credit to NBFIs,,F. Other Institutional Loan > 1 Loan to Financial Corporations
+9102,Credit to Insurance Companies,,F. Other Institutional Loan > 1 Loan to Financial Corporations
+9103,Credit to NGOs (Excluding Agriculture and CMSME loan),,F. Other Institutional Loan > 1 Loan to Financial Corporations
+9104,Credit to Merchant Banks/Brokerage Houses,,F. Other Institutional Loan > 1 Loan to Financial Corporations
+9105,Credit to Co-operative Banks/Societies,,F. Other Institutional Loan > 1 Loan to Financial Corporations
+9106,Credit to Financial Auxiliaries and other financial service providers,,F. Other Institutional Loan > 1 Loan to Financial Corporations
+9110,Financing to Educational Institutions,,F. Other Institutional Loan
+9120,Housing loan for individuals under a corporate agreement with their employing institutions,,F. Other Institutional Loan
+9130,"Credit to Institutions against FDR, DPS, etc. (except financial corporations)",,F. Other Institutional Loan
+9140,Credit to Public Entity,,F. Other Institutional Loan
+9805,Doctor Loan/ Professional Loan/Freelancer Loan,,G. Consumer Finance
+9810,Flat Purchase and Renovation/Interior Remodeling,,G. Consumer Finance
+9815,Transport loan (motor car/motor cycle/personal vehicles etc. ),,G. Consumer Finance
+9820,"Consumer Goods (TV, Fridge, Air Cooler, Computer/Laptop, Home Appliances and Electronics, Furniture etc.)",,G. Consumer Finance
+9830,Credit Cards,,G. Consumer Finance
+9840,Educational Expenses,,G. Consumer Finance
+9850,Treatment Expenses,,G. Consumer Finance
+9860,Marriage Expenses,,G. Consumer Finance
+9870,Land Purchase,,G. Consumer Finance
+9871,Loan against Salary,,G. Consumer Finance
+9872,Loan against PF/Pension/Allowances etc.,,G. Consumer Finance
+9873,"Personal Loan against DPS, MSS etc.",,G. Consumer Finance
+9874,"Personal Loan against FDR, MBS, DBS etc.",,G. Consumer Finance
+9875,Travelling/ Holiday Loan,,G. Consumer Finance
+4210,Residential House Building Construction in Urban Areas for Individuals,,G. Consumer Finance
+4220,Residential House Building Construction in Rural Areas for Individuals,,G. Consumer Finance
+4240,Renovation or Repairing or Extension House Buildings,,G. Consumer Finance
+9876,Individual loan disbursed through Mobile Financial Service providers,,G. Consumer Finance
+9899,Other Personal Loans,,G. Consumer Finance
+9200,Private Welfare and Development Activities,,H. Miscellaneous
+9300,"Special Credit Program (not included elsewhere) (Special Economic Zone, EPZ, Youth Development, Swanirvar, Poverty Alleviation, Udyog etc.)",,H. Miscellaneous
+9909,Other loans not mentioned above.,,H. Miscellaneous

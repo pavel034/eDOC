@@ -1,0 +1,21 @@
+code,name,parent_code,notes
+1000,Gold & Gold Ornaments,,1. | 5th edition code: 10
+1001,Shares & Securities,,2. | 5th edition code: 20
+1024,Export Documents,,3. | 5th edition code: 25
+1003,Export Commodities,,4. Commodities > a) | 5th edition code: 30
+1025,Raw Materials,,4. Commodities > b) Import Commodities > i) | 5th edition code: 35
+1009,Capital Machineries (Industrial Machineries),,4. Commodities > b) Import Commodities > ii) | 5th edition code: 36
+1010,Other Machineries,,4. Commodities > b) Import Commodities > iii) | 5th edition code: 37
+1011,Other Goods,,4. Commodities > b) Import Commodities > iv) | 5th edition code: 38
+1012,Other Commodities ---- Pledged /Hypothecated. (Other than Export and Import Commodities),,4. Commodities > c) | 5th edition code: 39
+1013,"Machinery/Fixed Assets (Excluding Land, Building/Flat)",,5. | 5th edition code: 40
+1026,Vehicles,,6. | 5th edition code: 45
+1014,"Real estate (Land, Building, Flat etc.)",,7. | 5th edition code: 50
+1015,"Financial obligations only (Insurance Policies, Savings Certificates, Cheque, FDR, TDR, DPS, MBS, DBS, TBS, PF, GPF etc.)",,8. | 5th edition code: 60
+1017,Hypothecation of Crops/Cattle/Goats,,9. | 5th edition code: 71
+1027,Guarantee of Institutions (Corporate Guarantee),,10. | 5th edition code: 73
+1028,Assignment of Bills Receivable,,11. | 5th edition code: 74
+1029,Pari Passu Charge,,12. | 5th edition code: 75
+1030,Guarantee of Individuals (Personal Guarantee),,13. | 5th edition code: 76
+1019,Other Securities,,14. | 5th edition code: 79
+1020,Without any security,,15. | 5th edition code: 80

@@ -1,7 +1,12 @@
 import * as fs from 'fs';
 import knexFactory, { Knex } from 'knex';
 import * as path from 'path';
+import { types } from 'pg';
 import { config } from '../config';
+
+// Dates stay 'YYYY-MM-DD' strings (no time zone shifts); numeric columns come back as numbers.
+types.setTypeParser(1082, (v: string) => v);
+types.setTypeParser(1700, (v: string) => (v === null ? null : parseFloat(v)));
 
 /**
  * Migrations are recorded without their file extension, so the same database

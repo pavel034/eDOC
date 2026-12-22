@@ -5,149 +5,3194 @@
     "bank.address": "BSC Tower, 2-3 Rajuk Avenue, Motijheel C/A, Dhaka 1000",
     "bank.logo_url": null,
     "bank.currency": "BDT",
-    "bank.banking_modes": ["conventional", "islamic"],
+    "bank.banking_modes": [
+      "conventional",
+      "islamic"
+    ],
     "bank.terminology": {
-      "conventional": { "facility": "Facility", "interest": "Interest", "loan": "Loan" },
-      "islamic": { "facility": "Investment", "interest": "Profit", "loan": "Investment" }
+      "conventional": {
+        "facility": "Facility",
+        "interest": "Interest",
+        "loan": "Loan"
+      },
+      "islamic": {
+        "facility": "Investment",
+        "interest": "Profit",
+        "loan": "Investment"
+      }
     },
     "security.max_failed_logins": 3,
     "security.password_min_length": 8,
     "security.password_expiry_days": 90,
     "security.session_minutes": 480,
     "security.reset_link_minutes": 60,
-    "auth.ad_enabled": false
+    "auth.ad_enabled": false,
+    "customer.number_prefix": "CUS",
+    "sanction.number_prefix": "SAN",
+    "ssc.number_prefix": "SSC",
+    "documents.max_file_mb": 20,
+    "documents.allowed_types": [
+      "pdf",
+      "jpg",
+      "jpeg",
+      "png",
+      "tif",
+      "tiff",
+      "doc",
+      "docx",
+      "xls",
+      "xlsx"
+    ],
+    "vault.file_prefix": "VLT",
+    "dashboard.expiry_window_days": 30,
+    "security.revaluation_months": 36,
+    "reminders.run_time": "08:00"
   },
   "branches": [
-    { "code": "HO", "name": "Head Office", "address": "BSC Tower, 2-3 Rajuk Avenue, Motijheel C/A, Dhaka 1000", "is_head_office": true }
+    {
+      "code": "HO",
+      "name": "Head Office",
+      "address": "BSC Tower, 2-3 Rajuk Avenue, Motijheel C/A, Dhaka 1000",
+      "is_head_office": true
+    }
   ],
   "groups": [
     {
-      "code": "SYSADMIN", "name": "System Administrator", "all_branches": true,
+      "code": "SYSADMIN",
+      "name": "System Administrator",
+      "all_branches": true,
       "description": "Manages users, groups, rights and settings",
-      "permissions": ["dashboard.view", "users.*", "groups.*", "settings.*", "audit.view", "setup.*.view", "setup.*.maker"]
+      "permissions": [
+        "dashboard.view",
+        "users.*",
+        "groups.*",
+        "settings.*",
+        "audit.view",
+        "system.check",
+        "setup.*.view",
+        "setup.*.maker",
+        "customers.view",
+        "sanctions.view",
+        "documentation.view",
+        "reports.view",
+        "reminders.view",
+        "reminders.run",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download",
+        "edms.approve",
+        "edms.archive",
+        "edms.manage_access",
+        "setup.departments.maker",
+        "setup.document-categories.maker",
+        "workflow.submit",
+        "workflow.view_all",
+        "workflow.cancel",
+        "workflow.delegate_any",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.assign",
+        "correspondence.dispatch"
+      ]
     },
     {
-      "code": "CAD_MAKER", "name": "Credit Administration (Maker)", "all_branches": true,
+      "code": "CAD_MAKER",
+      "name": "Credit Administration (Maker)",
+      "all_branches": true,
       "description": "Head Office credit administration staff who prepare records",
-      "permissions": ["dashboard.view", "setup.*.view", "setup.*.maker"]
+      "permissions": [
+        "dashboard.view",
+        "setup.*.view",
+        "setup.*.maker",
+        "customers.view",
+        "customers.maker",
+        "customers.cbs_lookup",
+        "sanctions.view",
+        "sanctions.maker",
+        "documentation.view",
+        "documentation.maker",
+        "ssc.maker",
+        "vault.view",
+        "vault.maker",
+        "reports.view",
+        "reminders.view",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.dispatch"
+      ]
     },
     {
-      "code": "CAD_CHECKER", "name": "Credit Administration (Checker)", "all_branches": true,
+      "code": "CAD_CHECKER",
+      "name": "Credit Administration (Checker)",
+      "all_branches": true,
       "description": "Head Office credit administration staff who verify records",
-      "permissions": ["dashboard.view", "setup.*.view", "setup.*.checker", "audit.view"]
+      "permissions": [
+        "dashboard.view",
+        "setup.*.view",
+        "setup.*.checker",
+        "audit.view",
+        "customers.view",
+        "customers.checker",
+        "sanctions.view",
+        "sanctions.checker",
+        "documentation.view",
+        "documentation.checker",
+        "ssc.checker",
+        "vault.view",
+        "vault.checker",
+        "reports.view",
+        "reminders.view",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download",
+        "edms.approve",
+        "edms.archive",
+        "setup.departments.checker",
+        "setup.document-categories.checker",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.assign",
+        "correspondence.dispatch"
+      ]
     },
     {
-      "code": "BRANCH_RM", "name": "Branch RM / User", "all_branches": false,
+      "code": "BRANCH_RM",
+      "name": "Branch RM / User",
+      "all_branches": false,
       "description": "Relationship managers and branch users",
-      "permissions": ["dashboard.view", "setup.*.view"]
+      "permissions": [
+        "dashboard.view",
+        "setup.*.view",
+        "customers.view",
+        "customers.maker",
+        "customers.cbs_lookup",
+        "sanctions.view",
+        "sanctions.maker",
+        "documentation.view",
+        "documentation.maker",
+        "vault.view",
+        "vault.request",
+        "reports.view",
+        "edms.view",
+        "edms.upload",
+        "edms.download",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register"
+      ]
     },
     {
-      "code": "BRANCH_MANAGER", "name": "Branch Manager", "all_branches": false,
+      "code": "BRANCH_MANAGER",
+      "name": "Branch Manager",
+      "all_branches": false,
       "description": "Confirms branch entries",
-      "permissions": ["dashboard.view", "setup.*.view"]
+      "permissions": [
+        "dashboard.view",
+        "setup.*.view",
+        "customers.view",
+        "customers.checker",
+        "sanctions.view",
+        "sanctions.checker",
+        "documentation.view",
+        "documentation.checker",
+        "vault.view",
+        "vault.request",
+        "reports.view",
+        "edms.view",
+        "edms.upload",
+        "edms.edit",
+        "edms.download",
+        "workflow.submit",
+        "correspondence.view",
+        "correspondence.register",
+        "correspondence.assign"
+      ]
     },
     {
-      "code": "DM", "name": "DM (approves edit requests)", "all_branches": true,
+      "code": "DM",
+      "name": "DM (approves edit requests)",
+      "all_branches": true,
       "description": "Approves edit requests after verification. Role name to be confirmed with SBAC.",
-      "permissions": ["dashboard.view", "setup.*.view"]
+      "permissions": [
+        "dashboard.view",
+        "setup.*.view",
+        "customers.view",
+        "sanctions.view",
+        "documentation.view",
+        "documentation.approve_edit",
+        "vault.view",
+        "reports.view",
+        "edms.view",
+        "edms.download",
+        "edms.confidential",
+        "workflow.view_all",
+        "workflow.cancel",
+        "correspondence.view",
+        "correspondence.assign"
+      ]
     },
     {
-      "code": "AUDITOR", "name": "Auditor (read only)", "all_branches": true,
+      "code": "AUDITOR",
+      "name": "Auditor (read only)",
+      "all_branches": true,
       "description": "Read-only access including the audit log",
-      "permissions": ["dashboard.view", "users.view", "groups.view", "settings.view", "audit.view", "setup.*.view"]
+      "permissions": [
+        "dashboard.view",
+        "users.view",
+        "groups.view",
+        "settings.view",
+        "audit.view",
+        "setup.*.view",
+        "customers.view",
+        "sanctions.view",
+        "documentation.view",
+        "vault.view",
+        "reports.view",
+        "reminders.view",
+        "edms.view",
+        "edms.download",
+        "edms.confidential",
+        "workflow.view_all",
+        "correspondence.view"
+      ]
     }
   ],
   "lists": {
     "code-types": [
-      { "code": "SECTOR_TYPE", "name": "Sector Type Code", "applies_to": "customer" },
-      { "code": "SECTOR", "name": "Sector Code", "applies_to": "customer" },
-      { "code": "SME", "name": "SME Code", "applies_to": "customer" },
-      { "code": "SEGMENT", "name": "Customer Segmentation Code", "applies_to": "customer" },
-      { "code": "ECON_PURPOSE", "name": "Economic Purpose Code", "applies_to": "facility" },
-      { "code": "SECURITY_CODE", "name": "Security Code", "applies_to": "security" }
+      {
+        "code": "SECTOR_TYPE",
+        "name": "Sector Type Code",
+        "applies_to": "customer"
+      },
+      {
+        "code": "SECTOR",
+        "name": "Sector Code (SBS Code List-1)",
+        "applies_to": "customer"
+      },
+      {
+        "code": "SME",
+        "name": "SME / Industrial Scale ID (SBS Code List-7)",
+        "applies_to": "customer"
+      },
+      {
+        "code": "SEGMENT",
+        "name": "Customer Segmentation Code",
+        "applies_to": "customer"
+      },
+      {
+        "code": "ECON_PURPOSE",
+        "name": "Economic Purpose Code (SBS Code List-3)",
+        "applies_to": "facility"
+      },
+      {
+        "code": "SECURITY_CODE",
+        "name": "Security Code (SBS Code List-4)",
+        "applies_to": "security"
+      },
+      {
+        "code": "ID_TYPE",
+        "name": "ID Type (SBS)",
+        "applies_to": "customer"
+      },
+      {
+        "code": "GENDER",
+        "name": "Gender Code (SBS)",
+        "applies_to": "customer"
+      },
+      {
+        "code": "PRODUCT",
+        "name": "Product Code (SBS Code List-8)",
+        "applies_to": "facility"
+      },
+      {
+        "code": "LOAN_CLASS",
+        "name": "Loan Classification Code (SBS Code List-5)",
+        "applies_to": "facility"
+      },
+      {
+        "code": "BILLS",
+        "name": "Bills Code (SBS Code List-6)",
+        "applies_to": "facility"
+      },
+      {
+        "code": "NATURE_OF_LOAN",
+        "name": "Nature of Loan (SBS)",
+        "applies_to": "facility"
+      },
+      {
+        "code": "FINANCING_INDICATOR",
+        "name": "Financing Indicator (SBS)",
+        "applies_to": "facility"
+      }
     ],
     "rating-types": [
-      { "code": "ICRR", "name": "Internal Credit Risk Rating", "grades": ["Excellent", "Strong", "Good", "Moderate", "Marginal", "Unacceptable"], "validity_months": 12 },
-      { "code": "ECAI", "name": "External Credit Rating (ECAI)", "grades": ["1", "2", "3", "4", "5", "6"], "validity_months": 12 }
+      {
+        "code": "ICRR",
+        "name": "Internal Credit Risk Rating",
+        "grades": [
+          "Excellent",
+          "Strong",
+          "Good",
+          "Moderate",
+          "Marginal",
+          "Unacceptable"
+        ],
+        "validity_months": 12
+      },
+      {
+        "code": "ECAI",
+        "name": "External Credit Rating (ECAI)",
+        "grades": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "validity_months": 12
+      }
     ],
     "security-types": [
-      { "code": "CASH", "name": "Cash and cash equivalents (FDR, deposit schemes, savings instruments)", "category": "cash" },
-      { "code": "LAND_BUILDING", "name": "Land and building", "category": "property" },
-      { "code": "FLAT", "name": "Flat / apartment", "category": "property" },
-      { "code": "GENERAL_CHARGE", "name": "Hypothecation / general charge", "category": "charge" },
-      { "code": "PARI_PASSU", "name": "Pari-passu charge", "category": "charge" },
-      { "code": "OTHER", "name": "Other security", "category": "other" }
+      {
+        "code": "CASH",
+        "name": "Cash and cash equivalents (FDR, deposit schemes, savings instruments)",
+        "category": "cash"
+      },
+      {
+        "code": "LAND_BUILDING",
+        "name": "Land and building",
+        "category": "property"
+      },
+      {
+        "code": "FLAT",
+        "name": "Flat / apartment",
+        "category": "property"
+      },
+      {
+        "code": "GENERAL_CHARGE",
+        "name": "Hypothecation / general charge",
+        "category": "charge"
+      },
+      {
+        "code": "PARI_PASSU",
+        "name": "Pari-passu charge",
+        "category": "charge"
+      },
+      {
+        "code": "OTHER",
+        "name": "Other security",
+        "category": "other"
+      },
+      {
+        "code": "CORP_GUARANTEE",
+        "name": "Corporate guarantee",
+        "category": "other"
+      },
+      {
+        "code": "PLEDGE_GOODS",
+        "name": "Pledge of goods in trade",
+        "category": "charge"
+      },
+      {
+        "code": "ASSIGNMENT_BILL",
+        "name": "Assignment of bills (work order)",
+        "category": "charge"
+      },
+      {
+        "code": "SHARES",
+        "name": "Lien on dematerialised stock / shares",
+        "category": "other"
+      }
+    ],
+    "facility-types": [
+      {
+        "code": "CC_HYP",
+        "name": "Cash Credit (Hypothecation)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "OD",
+        "name": "Overdraft",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "SOD",
+        "name": "Secured Overdraft (against FDR / deposits)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "TL",
+        "name": "Term Loan",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "LTR",
+        "name": "Loan against Trust Receipt",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "MURABAHA",
+        "name": "Murabaha",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "BAI_MUAJJAL",
+        "name": "Bai-Muajjal",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "HPSM",
+        "name": "Hire Purchase under Shirkatul Melk (HPSM)",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "MTR",
+        "name": "Murabaha Trust Receipt (MTR)",
+        "category": "funded",
+        "banking_mode": "islamic"
+      },
+      {
+        "code": "LC",
+        "name": "Letter of Credit",
+        "category": "non_funded",
+        "banking_mode": "both"
+      },
+      {
+        "code": "BG",
+        "name": "Bank Guarantee",
+        "category": "non_funded",
+        "banking_mode": "both"
+      },
+      {
+        "code": "CC_PLEDGE",
+        "name": "Cash Credit (Pledge)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "SOD_WO",
+        "name": "Secured Overdraft (Work Order)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "SOD_SCHEME",
+        "name": "Secured Overdraft (Scheme Deposit)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "HOME_LOAN",
+        "name": "Home Loan (purchase of flat or floor space)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "PERSONAL_LOAN",
+        "name": "Consumers' Loan / Personal Loan",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "SME_LOAN",
+        "name": "SME / Small Loan",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "LEASE",
+        "name": "Lease Finance",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "HIRE_PURCHASE",
+        "name": "Hire Purchase Loan",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "HBL",
+        "name": "House Building Loan",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "HBL_DEV",
+        "name": "House Building Loan (to Developer)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "IDBP",
+        "name": "Inland Documentary Bill Purchase (IDBP)",
+        "category": "funded",
+        "banking_mode": "conventional"
+      },
+      {
+        "code": "SYNDICATED",
+        "name": "Syndicated Loan",
+        "category": "funded",
+        "banking_mode": "both"
+      }
+    ],
+    "covenant-types": [
+      {
+        "code": "AUDITED_FS",
+        "name": "Submit audited financial statements",
+        "default_frequency": "yearly"
+      },
+      {
+        "code": "STOCK_REPORT",
+        "name": "Submit stock report",
+        "default_frequency": "monthly"
+      },
+      {
+        "code": "INSURANCE_RENEWAL",
+        "name": "Renew insurance of hypothecated stock / mortgaged property",
+        "default_frequency": "yearly"
+      },
+      {
+        "code": "ROUTE_SALES",
+        "name": "Route sales proceeds through the account",
+        "default_frequency": "monthly"
+      },
+      {
+        "code": "NO_OTHER_BORROWING",
+        "name": "No borrowing from other banks without consent",
+        "default_frequency": "one_time"
+      },
+      {
+        "code": "CURRENT_RATIO",
+        "name": "Maintain minimum current ratio",
+        "default_frequency": "quarterly"
+      }
     ],
     "document-titles": [
-      { "code": "SANCTION_ACCEPT", "name": "Sanction letter duly accepted", "category": "general" },
-      { "code": "DP_NOTE", "name": "Demand promissory note", "category": "charge" },
-      { "code": "LETTER_ARRANGEMENT", "name": "Letter of arrangement", "category": "charge" },
-      { "code": "LETTER_CONTINUITY", "name": "Letter of continuity", "category": "charge" },
-      { "code": "LETTER_HYPOTHECATION", "name": "Letter of hypothecation", "category": "charge" },
-      { "code": "PERSONAL_GUARANTEE", "name": "Letter of personal guarantee", "category": "charge", "allows_sub_items": true },
-      { "code": "LIEN_FDR", "name": "Letter of lien and FDR / deposit instruments", "category": "security", "allows_sub_items": true },
-      { "code": "MORTGAGE_DEED", "name": "Registered mortgage deed", "category": "security" },
-      { "code": "IGPA", "name": "Irrevocable general power of attorney", "category": "security" },
-      { "code": "VALUATION_REPORT", "name": "Valuation report", "category": "security", "has_expiry": true },
-      { "code": "LEGAL_OPINION", "name": "Legal opinion / vetting", "category": "legal" },
-      { "code": "INSURANCE", "name": "Insurance policy", "category": "insurance", "has_expiry": true, "allows_sub_items": true },
-      { "code": "TRADE_LICENSE", "name": "Trade license", "category": "customer", "has_expiry": true },
-      { "code": "TIN", "name": "TIN certificate", "category": "customer" },
-      { "code": "BOARD_RESOLUTION", "name": "Board resolution", "category": "customer" },
-      { "code": "MOA_AOA", "name": "Memorandum and articles of association", "category": "customer" },
-      { "code": "FORM_XII", "name": "Form XII (list of directors)", "category": "customer" },
-      { "code": "CIB_REPORT", "name": "CIB report", "category": "customer", "has_expiry": true }
+      {
+        "code": "SANCTION_ACCEPT",
+        "name": "Sanction letter duly accepted",
+        "category": "general",
+        "source_ref": "CRM Annexure-1 General 21"
+      },
+      {
+        "code": "DP_NOTE",
+        "name": "Demand promissory note",
+        "category": "charge",
+        "source_ref": "CRM Annexure-1 General 1"
+      },
+      {
+        "code": "LETTER_ARRANGEMENT",
+        "name": "Letter of arrangement",
+        "category": "charge",
+        "source_ref": "CRM Annexure-1 General 3"
+      },
+      {
+        "code": "LETTER_CONTINUITY",
+        "name": "Letter of continuity",
+        "category": "charge",
+        "source_ref": "CRM Annexure-1 B 1.4"
+      },
+      {
+        "code": "LETTER_HYPOTHECATION",
+        "name": "Letter of hypothecation",
+        "category": "charge",
+        "source_ref": "CRM Annexure-1 B 1.1"
+      },
+      {
+        "code": "PERSONAL_GUARANTEE",
+        "name": "Letter of personal guarantee",
+        "category": "charge",
+        "allows_sub_items": true
+      },
+      {
+        "code": "LIEN_FDR",
+        "name": "Letter of lien and FDR / deposit instruments",
+        "category": "security",
+        "allows_sub_items": true
+      },
+      {
+        "code": "MORTGAGE_DEED",
+        "name": "Registered mortgage deed",
+        "category": "security",
+        "source_ref": "CRM Annexure-1 C 8.4"
+      },
+      {
+        "code": "IGPA",
+        "name": "Irrevocable general power of attorney",
+        "category": "security",
+        "source_ref": "CRM Annexure-1 C 8.5"
+      },
+      {
+        "code": "VALUATION_REPORT",
+        "name": "Valuation report",
+        "category": "security",
+        "has_expiry": true
+      },
+      {
+        "code": "LEGAL_OPINION",
+        "name": "Legal opinion / vetting",
+        "category": "legal",
+        "source_ref": "CRM Annexure-1 C 8.25"
+      },
+      {
+        "code": "INSURANCE",
+        "name": "Insurance policy",
+        "category": "insurance",
+        "has_expiry": true,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 B 1.7"
+      },
+      {
+        "code": "TRADE_LICENSE",
+        "name": "Trade license",
+        "category": "customer",
+        "has_expiry": true,
+        "source_ref": "CRM Annexure-1 A 2.1"
+      },
+      {
+        "code": "TIN",
+        "name": "TIN certificate",
+        "category": "customer"
+      },
+      {
+        "code": "BOARD_RESOLUTION",
+        "name": "Board resolution",
+        "category": "customer",
+        "source_ref": "CRM Annexure-1 A 4.6"
+      },
+      {
+        "code": "MOA_AOA",
+        "name": "Memorandum and articles of association",
+        "category": "customer",
+        "source_ref": "CRM Annexure-1 A 4.2"
+      },
+      {
+        "code": "FORM_XII",
+        "name": "Form XII (list of directors)",
+        "category": "customer",
+        "source_ref": "CRM Annexure-1 A 4.5"
+      },
+      {
+        "code": "CIB_REPORT",
+        "name": "CIB report",
+        "category": "customer",
+        "has_expiry": true,
+        "source_ref": "CRM Annexure-1 General 13"
+      },
+      {
+        "code": "ANX_G2",
+        "name": "Letter of Authority",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 2"
+      },
+      {
+        "code": "ANX_G4",
+        "name": "Letter of Disbursement",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 4"
+      },
+      {
+        "code": "ANX_G5",
+        "name": "Letter of Revival",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 5"
+      },
+      {
+        "code": "ANX_G6",
+        "name": "Personal Net Worth statement",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 6"
+      },
+      {
+        "code": "ANX_G7",
+        "name": "Copy of National ID",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 7"
+      },
+      {
+        "code": "ANX_G8",
+        "name": "Credit Approach in Business Pad of the Borrower",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 8"
+      },
+      {
+        "code": "ANX_G9",
+        "name": "Credit Application in prescribed format duly filled in",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 9"
+      },
+      {
+        "code": "ANX_G10",
+        "name": "Photograph of the Borrower",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 10"
+      },
+      {
+        "code": "ANX_G11",
+        "name": "Photograph of the business/inventory",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 11"
+      },
+      {
+        "code": "ANX_G12",
+        "name": "Photograph of the mortgaged property",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 12"
+      },
+      {
+        "code": "ANX_G14",
+        "name": "Credit report of the Borrower/Supplier",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 14"
+      },
+      {
+        "code": "ANX_G15",
+        "name": "Liability Declaration of the borrower along with an Undertaking that they have no liability with any bank or financial institution except as declared.",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 15"
+      },
+      {
+        "code": "ANX_G16",
+        "name": "Undertaking stating that, they will not avail any credit facility from any other bank or financial institution without prior consent of the bank.",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 16"
+      },
+      {
+        "code": "ANX_G17",
+        "name": "Undertaking stating that customer does not have any relationship as Director or Sponsor with the bank.",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 17"
+      },
+      {
+        "code": "ANX_G18",
+        "name": "Undertaking stating that customer shall not sell or transfer the ownership of the business/factory/shop until all amounts due to the bank bank are fully paid or without NOC of the bank.",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 18"
+      },
+      {
+        "code": "ANX_G19",
+        "name": "Credit Risk Grading Score Sheet (CRGS)",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 19"
+      },
+      {
+        "code": "ANX_G20",
+        "name": "Post-dated cheque covering the credit facility",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 20"
+      },
+      {
+        "code": "ANX_G22",
+        "name": "Proper Stamping",
+        "category": "general",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 General 22"
+      },
+      {
+        "code": "ANX_A1_1",
+        "name": "Letter of Guarantee of a Third Person",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 1.1"
+      },
+      {
+        "code": "ANX_A1_2",
+        "name": "Personal Net-Worth Statement (PNS) of Guarantor",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 1.2"
+      },
+      {
+        "code": "ANX_A1_3",
+        "name": "Personal Net-Worth Statement (PNS) of the Borrower",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 1.3"
+      },
+      {
+        "code": "ANX_A1_4",
+        "name": "Letter of Guarantee of the Spouse of the Borrower",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 1.4"
+      },
+      {
+        "code": "ANX_A2_2",
+        "name": "Personal Net-Worth Statement (PNS) of Proprietor",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 2.2"
+      },
+      {
+        "code": "ANX_A3_2",
+        "name": "Partnership Deed (Registered)",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 3.2"
+      },
+      {
+        "code": "ANX_A3_3",
+        "name": "Letter of Guarantee of the partners",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 3.3"
+      },
+      {
+        "code": "ANX_A3_4",
+        "name": "Personal Net-Worth Statement (PNS) of Partners",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 3.4"
+      },
+      {
+        "code": "ANX_A3_5",
+        "name": "Letter of Partnership.",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 3.5"
+      },
+      {
+        "code": "ANX_A3_6",
+        "name": "Partnership Account Agreement.",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 3.6"
+      },
+      {
+        "code": "ANX_A4_3",
+        "name": "List/Personal profile of the Directors",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 4.3"
+      },
+      {
+        "code": "ANX_A4_4",
+        "name": "Certificate of Incorporation",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.4"
+      },
+      {
+        "code": "ANX_A4_7",
+        "name": "Letter of Guarantee of the Directors",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 4.7"
+      },
+      {
+        "code": "ANX_A4_8",
+        "name": "Personal Net-Worth Statement (PNS) of Directors",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 4.8"
+      },
+      {
+        "code": "ANX_A4_9",
+        "name": "Deed of Mortgage and Hypothecation for creation of Charge on fixed & floating assets (existing & future) with RJSC",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.9"
+      },
+      {
+        "code": "ANX_A4_10",
+        "name": "Modification of charge with RJSC through form 19.",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.10"
+      },
+      {
+        "code": "ANX_A4_11",
+        "name": "Certified copy of charge creation certificate from RJSC",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.11"
+      },
+      {
+        "code": "ANX_A4_12",
+        "name": "Undertaking stating that the borrower shall not make any amendment or alteration in Memorandum and Article of Association without prior approval of Bank.",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.12"
+      },
+      {
+        "code": "ANX_A4_13",
+        "name": "Approval of the Bank for any inclusion or exclusion of Directors in and from the company",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 A 4.13"
+      },
+      {
+        "code": "ANX_A4_14",
+        "name": "Certificate of Commencement (In case of Public Limited Company)",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.14"
+      },
+      {
+        "code": "ANX_A4_15",
+        "name": "Joint venture Agreement (In case of Joint Venture company)",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.15"
+      },
+      {
+        "code": "ANX_A4_16",
+        "name": "BOI Permission (In case of Joint venture company)",
+        "category": "customer",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 A 4.16"
+      },
+      {
+        "code": "ANX_B1_2",
+        "name": "Supplementary Letter of Hypothecation",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 1.2"
+      },
+      {
+        "code": "ANX_B1_3",
+        "name": "IGPA to sell Hypothecated goods",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 1.3"
+      },
+      {
+        "code": "ANX_B1_5",
+        "name": "Periodical Stock Report",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 1.5"
+      },
+      {
+        "code": "ANX_B1_6",
+        "name": "Letter of Disclaimer form the owner of rented Warehouse",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 1.6"
+      },
+      {
+        "code": "ANX_B2_1",
+        "name": "Letter of Pledge",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 2.1"
+      },
+      {
+        "code": "ANX_B2_2",
+        "name": "IGPA to sell Pledged goods",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 2.2"
+      },
+      {
+        "code": "ANX_B4_1",
+        "name": "Bid Document/ Tender Notice",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 4.1"
+      },
+      {
+        "code": "ANX_B4_2",
+        "name": "Letter of Awarding",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 4.2"
+      },
+      {
+        "code": "ANX_B4_3",
+        "name": "Assignment of Bills against work order",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 4.3"
+      },
+      {
+        "code": "ANX_B5_1",
+        "name": "The Financial Instrument duly discharged on the Back",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 5.1"
+      },
+      {
+        "code": "ANX_B5_2",
+        "name": "Lien on the Financial Instrument",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 5.2"
+      },
+      {
+        "code": "ANX_B6_1",
+        "name": "Lien on the Scheme Deposit",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 6.1"
+      },
+      {
+        "code": "ANX_B7_1",
+        "name": "Term Loan Agreement",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 7.1"
+      },
+      {
+        "code": "ANX_B7_2",
+        "name": "Letter of Installment",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 7.2"
+      },
+      {
+        "code": "ANX_B7_3",
+        "name": "Letter of Undertaking",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 7.3"
+      },
+      {
+        "code": "ANX_B7_4",
+        "name": "Amortization Schedule",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 7.4"
+      },
+      {
+        "code": "ANX_B8_1",
+        "name": "Power of attorney for developing the property",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 8.1"
+      },
+      {
+        "code": "ANX_B8_5",
+        "name": "Letter of Allotment of Flat or Floor Space",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 8.5"
+      },
+      {
+        "code": "ANX_B8_6",
+        "name": "Tripartite Agreement among Purchaser, Developer and Bank (If under construction)",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 8.6"
+      },
+      {
+        "code": "ANX_B8_7",
+        "name": "Undertaking of the borrower to the effect that he will mortgage the flat/floor space favoringg the Bank at the moment the same is registered in his name by the seller.(If Under construction)",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 8.7"
+      },
+      {
+        "code": "ANX_B8_8",
+        "name": "Agreement between Land Owner and Developer",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 8.8"
+      },
+      {
+        "code": "ANX_B8_9",
+        "name": "Sharing Agreement between Land Owner and Developer",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 8.9"
+      },
+      {
+        "code": "ANX_B8_10",
+        "name": "Copy of approved plan of construction from concerned authority.",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 8.10"
+      },
+      {
+        "code": "ANX_B9_1",
+        "name": "PNS of the Borrower",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 9.1"
+      },
+      {
+        "code": "ANX_B9_2",
+        "name": "PNS of the Guarantor",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 B 9.2"
+      },
+      {
+        "code": "ANX_B9_3",
+        "name": "Letter of Guarantee of the Guarantor",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 B 9.3"
+      },
+      {
+        "code": "ANX_B11_1",
+        "name": "Lease Agreement",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 11.1"
+      },
+      {
+        "code": "ANX_B11_2",
+        "name": "Lease Execution Certificate",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 11.2"
+      },
+      {
+        "code": "ANX_B11_3",
+        "name": "Quotation / Price Offer duly accepted by borrower",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 11.3"
+      },
+      {
+        "code": "ANX_B11_4",
+        "name": "BRTA Registration Slip (In case of Motor Vehicle)",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 11.4"
+      },
+      {
+        "code": "ANX_B12_1",
+        "name": "Hire Purchase Agreement",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 12.1"
+      },
+      {
+        "code": "ANX_B13_4",
+        "name": "Approved Plan form the competent authority",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 13.4"
+      },
+      {
+        "code": "ANX_B14_1",
+        "name": "Power of Attorney for development of property",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 14.1"
+      },
+      {
+        "code": "ANX_B14_8",
+        "name": "Copy of Title deed of the property on which construction will be made",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 14.8"
+      },
+      {
+        "code": "ANX_B14_9",
+        "name": "Copy of Bia deed (previous deed in support of Title deed)",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 14.9"
+      },
+      {
+        "code": "ANX_B15_1",
+        "name": "Acceptance of L/C issuing Bank (duly verified)",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 15.1"
+      },
+      {
+        "code": "ANX_B15_2",
+        "name": "Letter of Indemnity",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 15.2"
+      },
+      {
+        "code": "ANX_B16_1",
+        "name": "Counter Guarantee",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 16.1"
+      },
+      {
+        "code": "ANX_B16_2",
+        "name": "Bid Document or the document where requirement of Guarantee stated",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 16.2"
+      },
+      {
+        "code": "ANX_B17_1",
+        "name": "Pari passu Sharing Agreement",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.1"
+      },
+      {
+        "code": "ANX_B17_2",
+        "name": "Facility Agreement",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.2"
+      },
+      {
+        "code": "ANX_B17_3",
+        "name": "Escrow Account Agreement",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.3"
+      },
+      {
+        "code": "ANX_B17_4",
+        "name": "Creation of Pari passu Sharing charge with RJSC",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.4"
+      },
+      {
+        "code": "ANX_B17_5",
+        "name": "Participation Letter",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.5"
+      },
+      {
+        "code": "ANX_B17_6",
+        "name": "Subordination Agreement",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.6"
+      },
+      {
+        "code": "ANX_B17_7",
+        "name": "Deed of Floating charge on the Balance for Escrow Account",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.7"
+      },
+      {
+        "code": "ANX_B17_8",
+        "name": "Accepted Mandate Letter",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.8"
+      },
+      {
+        "code": "ANX_B17_9",
+        "name": "Information Memorandum",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.9"
+      },
+      {
+        "code": "ANX_B17_10",
+        "name": "Participant's Commitment Letter",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 17.10"
+      },
+      {
+        "code": "ANX_B18_1",
+        "name": "Letter of Trust Receipt",
+        "category": "charge",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 B 18.1"
+      },
+      {
+        "code": "ANX_C1_1",
+        "name": "Corporate Guarantee of Guarantor Company on Non-Judicial Stamp",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 C 1.1"
+      },
+      {
+        "code": "ANX_C1_2",
+        "name": "Resolution of the Board of the Guarantor Company (Memorandum of the Guarantor company must permit to do so.) regarding Guarantee.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": true,
+        "source_ref": "CRM Annexure-1 C 1.2"
+      },
+      {
+        "code": "ANX_C2_2",
+        "name": "IGPA to sell hypothecated Stock / Receivables",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 2.2"
+      },
+      {
+        "code": "ANX_C4_1",
+        "name": "Assignment of Bill by the beneficiary through IGPA",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 4.1"
+      },
+      {
+        "code": "ANX_C4_2",
+        "name": "Letter of Acceptance of Assignment by the work giving authority",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 4.2"
+      },
+      {
+        "code": "ANX_C4_3",
+        "name": "Original Work Order",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 4.3"
+      },
+      {
+        "code": "ANX_C5_1",
+        "name": "The Instrument duly discharged on the back of it.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 5.1"
+      },
+      {
+        "code": "ANX_C5_2",
+        "name": "Letter of Lien ('1st Party Lien' - if the Borrower is the owner of the Instrument, '3rd Party Lien'- if the Owner of the Instrument is one other than Borrower)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 5.2"
+      },
+      {
+        "code": "ANX_C5_3",
+        "name": "Letter of Authority to encash the instrument as and when needed by the Bank",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 5.3"
+      },
+      {
+        "code": "ANX_C5_4",
+        "name": "Confirmation of Lien (Marking of Lien) from the issuing Bank.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 5.4"
+      },
+      {
+        "code": "ANX_C6_1",
+        "name": "NOC of the Company in case of Sponsor's Share",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 6.1"
+      },
+      {
+        "code": "ANX_C6_2",
+        "name": "Confiscate Request Form (Form19-1) duly signed by the pledgee.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 6.2"
+      },
+      {
+        "code": "ANX_C6_3",
+        "name": "Pledge Request form (By Law 11.9.3) duly signed by the holder of the share.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 6.3"
+      },
+      {
+        "code": "ANX_C6_4",
+        "name": "Pledge setup Acknowledgement from Brokerage House",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 6.4"
+      },
+      {
+        "code": "ANX_C6_5",
+        "name": "CDBL generated copy of Pledge Setup",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 6.5"
+      },
+      {
+        "code": "ANX_C7_1",
+        "name": "Pari Passu Security Sharing Agreement among lenders.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 7.1"
+      },
+      {
+        "code": "ANX_C7_2",
+        "name": "NOC from existing lenders if the property/assets are already under pari passu sharing.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 7.2"
+      },
+      {
+        "code": "ANX_C7_3",
+        "name": "Certificate of RJSC on creation of charge on Fixed and floating assets of the company.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 7.3"
+      },
+      {
+        "code": "ANX_C7_4",
+        "name": "Form XIX for modification of charge on Fixed and floating assets with RJSC",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 7.4"
+      },
+      {
+        "code": "ANX_C8_1",
+        "name": "Original Title Deed of the property",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.1"
+      },
+      {
+        "code": "ANX_C8_2",
+        "name": "Certified copy of Purchase Deed along with Deed - Delivery receipt duly endorsed (In absence of original Title Deed)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.2"
+      },
+      {
+        "code": "ANX_C8_3",
+        "name": "Registered Partition Deed among the Co-owners (if required)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.3"
+      },
+      {
+        "code": "ANX_C8_6",
+        "name": "Bia Deeds of the mortgaged property",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.6"
+      },
+      {
+        "code": "ANX_C8_7",
+        "name": "Certified Mutation Khatian along with DCR",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.7"
+      },
+      {
+        "code": "ANX_C8_8",
+        "name": "Record of Rights i.e. CS, SA, RS Parcha, Mohanagar Jorip parcha (if within Mohannagar Area)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.8"
+      },
+      {
+        "code": "ANX_C8_9",
+        "name": "B.S. Khatian",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.9"
+      },
+      {
+        "code": "ANX_C8_10",
+        "name": "Affidavit to be sworn by the owner of the property before 1st class Magistrate that he has valid title in the property and not encumbered otherwise",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.10"
+      },
+      {
+        "code": "ANX_C8_11",
+        "name": "Up-to-date Rent Receipt",
+        "category": "security",
+        "has_expiry": true,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.11"
+      },
+      {
+        "code": "ANX_C8_12",
+        "name": "Up-to-date Municipal Tax Payment Receipt (if property within Municipal Area)",
+        "category": "security",
+        "has_expiry": true,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.12"
+      },
+      {
+        "code": "ANX_C8_13",
+        "name": "Up-to-date Union Parishad Tax Payment Receipt (if property within UP)",
+        "category": "security",
+        "has_expiry": true,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.13"
+      },
+      {
+        "code": "ANX_C8_14",
+        "name": "Approved Plan of Construction from concerned authority (if there is any construction upon the land)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.14"
+      },
+      {
+        "code": "ANX_C8_15",
+        "name": "Original Lease Deed (In case of Lease hold property)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.15"
+      },
+      {
+        "code": "ANX_C8_16",
+        "name": "Allotment Letter favoring Lessee (in case of Leasehold Property)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.16"
+      },
+      {
+        "code": "ANX_C8_17",
+        "name": "Mutation letter favoring Lessee (in case of Leasehold Property)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.17"
+      },
+      {
+        "code": "ANX_C8_18",
+        "name": "NOC of the competent Authority for Mortgage.",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.18"
+      },
+      {
+        "code": "ANX_C8_19",
+        "name": "NEC along with search fee paid receipt",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.19"
+      },
+      {
+        "code": "ANX_C8_20",
+        "name": "Board Resolution of the Mortgagor company duly supported by the provision of Memorandum and Article of Association (when one company mortgagse on behalf of the loan of other company)",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.20"
+      },
+      {
+        "code": "ANX_C8_22",
+        "name": "Location Map",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.22"
+      },
+      {
+        "code": "ANX_C8_23",
+        "name": "Survey Report from professional Surveyors",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.23"
+      },
+      {
+        "code": "ANX_C8_24",
+        "name": "Physical Visit Report by Bank Officials",
+        "category": "security",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.24"
+      },
+      {
+        "code": "ANX_C8_26",
+        "name": "Lawyer's satisfaction certificate regarding appropriateness of mortgage formalities",
+        "category": "legal",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 C 8.26"
+      },
+      {
+        "code": "ANX_T1",
+        "name": "Photocopies of security documents such as mortgaged property documents, Corporate Guarantee, etc.",
+        "category": "other",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 Takeover 1"
+      },
+      {
+        "code": "ANX_T2",
+        "name": "Lawyer's Opinion regarding acceptance of the securities",
+        "category": "legal",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 Takeover 2"
+      },
+      {
+        "code": "ANX_T3",
+        "name": "Liability position of the borrower to the disposing bank",
+        "category": "other",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 Takeover 3"
+      },
+      {
+        "code": "ANX_T4",
+        "name": "Confirmation Letter of the disposing bank about redemption of mortgage and handing over of all original security deeds and documents directly after adjustment of loan through Pay Order.",
+        "category": "other",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 Takeover 4"
+      },
+      {
+        "code": "ANX_T5",
+        "name": "Undertaking of the owner of the property that they will mortgage the property after being redeemed by disposing bank.",
+        "category": "other",
+        "has_expiry": false,
+        "allows_sub_items": false,
+        "source_ref": "CRM Annexure-1 Takeover 5"
+      }
     ],
     "checklist-templates": [
       {
-        "code": "GENERAL", "name": "General charge documents",
+        "code": "GENERAL",
+        "name": "General charge documents",
         "description": "Starting template for most facilities. Adjust per product.",
         "items": [
-          { "title_code": "SANCTION_ACCEPT", "mandatory": true },
-          { "title_code": "DP_NOTE", "mandatory": true },
-          { "title_code": "LETTER_ARRANGEMENT", "mandatory": true },
-          { "title_code": "LETTER_CONTINUITY", "mandatory": true },
-          { "title_code": "PERSONAL_GUARANTEE", "mandatory": true },
-          { "title_code": "CIB_REPORT", "mandatory": true },
-          { "title_code": "TRADE_LICENSE", "mandatory": true },
-          { "title_code": "INSURANCE", "mandatory": false }
+          {
+            "title_code": "SANCTION_ACCEPT",
+            "mandatory": true
+          },
+          {
+            "title_code": "DP_NOTE",
+            "mandatory": true
+          },
+          {
+            "title_code": "LETTER_ARRANGEMENT",
+            "mandatory": true
+          },
+          {
+            "title_code": "LETTER_CONTINUITY",
+            "mandatory": true
+          },
+          {
+            "title_code": "PERSONAL_GUARANTEE",
+            "mandatory": true
+          },
+          {
+            "title_code": "CIB_REPORT",
+            "mandatory": true
+          },
+          {
+            "title_code": "TRADE_LICENSE",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": false
+          }
         ]
       },
       {
-        "code": "MORTGAGE", "name": "Mortgage-backed facilities",
+        "code": "MORTGAGE",
+        "name": "Mortgage-backed facilities",
         "items": [
-          { "title_code": "SANCTION_ACCEPT", "mandatory": true },
-          { "title_code": "DP_NOTE", "mandatory": true },
-          { "title_code": "MORTGAGE_DEED", "mandatory": true },
-          { "title_code": "IGPA", "mandatory": true },
-          { "title_code": "VALUATION_REPORT", "mandatory": true },
-          { "title_code": "LEGAL_OPINION", "mandatory": true }
+          {
+            "title_code": "SANCTION_ACCEPT",
+            "mandatory": true
+          },
+          {
+            "title_code": "DP_NOTE",
+            "mandatory": true
+          },
+          {
+            "title_code": "MORTGAGE_DEED",
+            "mandatory": true
+          },
+          {
+            "title_code": "IGPA",
+            "mandatory": true
+          },
+          {
+            "title_code": "VALUATION_REPORT",
+            "mandatory": true
+          },
+          {
+            "title_code": "LEGAL_OPINION",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_GENERAL",
+        "name": "CRM Annexure-1: general documents",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "always",
+        "applies_codes": [],
+        "items": [
+          {
+            "title_code": "DP_NOTE",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G2",
+            "mandatory": true
+          },
+          {
+            "title_code": "LETTER_ARRANGEMENT",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G5",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G6",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G7",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G8",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G9",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G10",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G11",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G12",
+            "mandatory": true
+          },
+          {
+            "title_code": "CIB_REPORT",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G14",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G15",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G16",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G17",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G18",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G19",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G20",
+            "mandatory": true
+          },
+          {
+            "title_code": "SANCTION_ACCEPT",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G22",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_BORROWER_INDIVIDUAL",
+        "name": "CRM Annexure-1: Individual borrower",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "customer_type",
+        "applies_codes": [
+          "individual"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_A1_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A1_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A1_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A1_4",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_BORROWER_PROPRIETORSHIP",
+        "name": "CRM Annexure-1: Proprietorship firm",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "customer_type",
+        "applies_codes": [
+          "proprietorship"
+        ],
+        "items": [
+          {
+            "title_code": "TRADE_LICENSE",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A2_2",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_BORROWER_PARTNERSHIP",
+        "name": "CRM Annexure-1: Partnership firm",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "customer_type",
+        "applies_codes": [
+          "partnership"
+        ],
+        "items": [
+          {
+            "title_code": "TRADE_LICENSE",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A3_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A3_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A3_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A3_5",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A3_6",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_BORROWER_COMPANY",
+        "name": "CRM Annexure-1: Limited company",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "customer_type",
+        "applies_codes": [
+          "company"
+        ],
+        "items": [
+          {
+            "title_code": "TRADE_LICENSE",
+            "mandatory": true
+          },
+          {
+            "title_code": "MOA_AOA",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "FORM_XII",
+            "mandatory": true
+          },
+          {
+            "title_code": "BOARD_RESOLUTION",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_7",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_8",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_9",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_10",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_11",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_12",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_13",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_14",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_15",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A4_16",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_01",
+        "name": "CRM Annexure-1: CC (Hypo)",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "CC_HYP"
+        ],
+        "items": [
+          {
+            "title_code": "LETTER_HYPOTHECATION",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "LETTER_CONTINUITY",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_5",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_6",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_02",
+        "name": "CRM Annexure-1: CC (Pledge)",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "CC_PLEDGE"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B2_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B2_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "LETTER_CONTINUITY",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_5",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_6",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_03",
+        "name": "CRM Annexure-1: Overdraft (General)",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "OD"
+        ],
+        "items": [
+          {
+            "title_code": "LETTER_CONTINUITY",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_04",
+        "name": "CRM Annexure-1: SOD (Work Order)",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "SOD_WO"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B4_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B4_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B4_3",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_05",
+        "name": "CRM Annexure-1: SOD (FO)",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "SOD"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B5_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B5_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "LETTER_CONTINUITY",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_06",
+        "name": "CRM Annexure-1: SOD (Scheme Deposit)",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "SOD_SCHEME"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B6_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "LETTER_CONTINUITY",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_07",
+        "name": "CRM Annexure-1: Term Loan",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "TL"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B7_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_08",
+        "name": "CRM Annexure-1: Home Loan for purchase of Flat or Floor Space",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "HOME_LOAN"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B8_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_5",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_6",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_7",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_8",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_9",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_10",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_09",
+        "name": "CRM Annexure-1: Consumers' loan/ Personal Loan",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "PERSONAL_LOAN"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B9_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B9_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B9_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_A1_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_11",
+        "name": "CRM Annexure-1: Lease Finance",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "LEASE"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B11_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B11_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B11_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B11_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_12",
+        "name": "CRM Annexure-1: Hire Purchase Loan",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "HIRE_PURCHASE",
+          "HPSM"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B12_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B11_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B11_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_13",
+        "name": "CRM Annexure-1: House Building Loan",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "HBL"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B7_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B13_4",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_14",
+        "name": "CRM Annexure-1: House Building Loan(To Developer)",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "HBL_DEV"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B14_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_8",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_9",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B8_10",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B7_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B14_8",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B14_9",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_15",
+        "name": "CRM Annexure-1: IDBP",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "IDBP"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B15_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B15_2",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_16",
+        "name": "CRM Annexure-1: Guarantee Facility",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "BG"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B16_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B16_2",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_17",
+        "name": "CRM Annexure-1: Syndicated Loan",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "SYNDICATED"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B17_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_5",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_6",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_7",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_8",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_9",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B17_10",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_FACILITY_18",
+        "name": "CRM Annexure-1: LTR",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "facility_type",
+        "applies_codes": [
+          "LTR",
+          "MTR"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B18_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "INSURANCE",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_01",
+        "name": "CRM Annexure-1: Corporate Guarantee",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "CORP_GUARANTEE"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_C1_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C1_2",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_02",
+        "name": "CRM Annexure-1: Hypothecation of Stock/Receivables",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "GENERAL_CHARGE"
+        ],
+        "items": [
+          {
+            "title_code": "LETTER_HYPOTHECATION",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C2_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_6",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_03",
+        "name": "CRM Annexure-1: Pledge of goods in Trade",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "PLEDGE_GOODS"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_B2_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B2_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_B1_6",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_04",
+        "name": "CRM Annexure-1: Assignment of Bill",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "ASSIGNMENT_BILL"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_C4_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C4_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C4_3",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_05",
+        "name": "CRM Annexure-1: Lien on Financial Instrument like FDR etc.",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "CASH"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_C5_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C5_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C5_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C5_4",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_06",
+        "name": "CRM Annexure-1: Lien on Demated Stock/Shares",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "SHARES"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_C6_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C6_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C6_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C6_4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C6_5",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_07",
+        "name": "CRM Annexure-1: Pari-Passu Security",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "PARI_PASSU"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_C7_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C7_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C7_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C7_4",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_SECURITY_08",
+        "name": "CRM Annexure-1: Mortgage of Landed Property",
+        "description": "From the CRM policy guidelines, Annexure-1. Added to a new checklist by itself when it applies.",
+        "applies_to": "security_type",
+        "applies_codes": [
+          "LAND_BUILDING",
+          "FLAT"
+        ],
+        "items": [
+          {
+            "title_code": "ANX_C8_1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_3",
+            "mandatory": true
+          },
+          {
+            "title_code": "MORTGAGE_DEED",
+            "mandatory": true
+          },
+          {
+            "title_code": "IGPA",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_6",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_7",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_8",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_9",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_10",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_11",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_12",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_13",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_14",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_15",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_16",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_17",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_18",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_19",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_20",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_G12",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_22",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_23",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_24",
+            "mandatory": true
+          },
+          {
+            "title_code": "LEGAL_OPINION",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_C8_26",
+            "mandatory": true
+          }
+        ]
+      },
+      {
+        "code": "ANX_TAKEOVER",
+        "name": "CRM Annexure-1: bank-to-bank loan takeover",
+        "description": "From the CRM policy guidelines, Annexure-1. Pick it on the sanction for a takeover.",
+        "applies_to": "manual",
+        "applies_codes": [],
+        "items": [
+          {
+            "title_code": "ANX_T1",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_T2",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_T3",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_T4",
+            "mandatory": true
+          },
+          {
+            "title_code": "ANX_T5",
+            "mandatory": true
+          }
         ]
       }
     ],
     "reminder-rules": [
-      { "code": "INSURANCE", "name": "Insurance expiry", "event_type": "insurance_expiry", "lead_days": [30, 15, 7], "recipients": [{ "type": "rm" }, { "type": "branch_manager" }] },
-      { "code": "TRADE_LICENSE", "name": "Trade license expiry", "event_type": "trade_license_expiry", "lead_days": [30, 15, 7], "recipients": [{ "type": "rm" }] },
-      { "code": "DEFERRAL", "name": "Deferral due date", "event_type": "deferral_due", "lead_days": [15, 7, 1], "recipients": [{ "type": "rm" }, { "type": "branch_manager" }] },
-      { "code": "CIB", "name": "CIB report expiry", "event_type": "cib_expiry", "lead_days": [15, 7], "recipients": [{ "type": "rm" }] },
-      { "code": "RATING", "name": "Credit rating expiry", "event_type": "rating_expiry", "lead_days": [30, 15], "recipients": [{ "type": "rm" }] },
-      { "code": "COVENANT", "name": "Covenant due", "event_type": "covenant_due", "lead_days": [15, 7], "recipients": [{ "type": "rm" }] },
-      { "code": "SANCTION", "name": "Sanction / limit expiry", "event_type": "sanction_expiry", "lead_days": [60, 30, 15], "recipients": [{ "type": "rm" }, { "type": "branch_manager" }] }
+      {
+        "code": "INSURANCE",
+        "name": "Insurance expiry",
+        "event_type": "insurance_expiry",
+        "lead_days": [
+          30,
+          15,
+          7
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          },
+          {
+            "type": "branch_manager"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "TRADE_LICENSE",
+        "name": "Trade license expiry",
+        "event_type": "trade_license_expiry",
+        "lead_days": [
+          30,
+          15,
+          7
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "DEFERRAL",
+        "name": "Deferral due date",
+        "event_type": "deferral_due",
+        "lead_days": [
+          15,
+          7,
+          1
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          },
+          {
+            "type": "branch_manager"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "CIB",
+        "name": "CIB report expiry",
+        "event_type": "cib_expiry",
+        "lead_days": [
+          15,
+          7
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "RATING",
+        "name": "Credit rating expiry",
+        "event_type": "rating_expiry",
+        "lead_days": [
+          30,
+          15
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "COVENANT",
+        "name": "Covenant due",
+        "event_type": "covenant_due",
+        "lead_days": [
+          15,
+          7
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "SANCTION",
+        "name": "Sanction / limit expiry",
+        "event_type": "sanction_expiry",
+        "lead_days": [
+          60,
+          30,
+          15
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          },
+          {
+            "type": "branch_manager"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "GENERAL_DOCS",
+        "name": "Document expiry (general)",
+        "event_type": "document_expiry",
+        "lead_days": [
+          30,
+          15,
+          7
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "title_codes": [],
+        "is_enabled": true
+      },
+      {
+        "code": "VALUATION_REPORT",
+        "name": "Valuation report expiry",
+        "event_type": "document_expiry",
+        "lead_days": [
+          60,
+          30
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          },
+          {
+            "type": "branch_manager"
+          }
+        ],
+        "title_codes": [
+          "VALUATION_REPORT"
+        ],
+        "is_enabled": false
+      },
+      {
+        "code": "REVALUATION",
+        "name": "Security revaluation due",
+        "event_type": "valuation_due",
+        "lead_days": [
+          60,
+          30
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          }
+        ],
+        "is_enabled": true
+      },
+      {
+        "code": "VAULT_RETURN",
+        "name": "Vault file due back",
+        "event_type": "vault_return_due",
+        "lead_days": [
+          3,
+          1,
+          0
+        ],
+        "recipients": [
+          {
+            "type": "rm"
+          },
+          {
+            "type": "group",
+            "code": "CAD_MAKER"
+          }
+        ],
+        "is_enabled": true
+      }
     ],
     "ssc-templates": [
       {
-        "code": "CLEAN", "name": "Clean SSC", "kind": "clean",
+        "code": "CLEAN",
+        "name": "Clean SSC",
+        "kind": "clean",
         "body": "This is to certify that all security documents relating to the {{facility_word}} sanctioned to {{customer_name}} vide sanction ref. {{sanction_ref}} dated {{sanction_date}} have been obtained and found in order."
       },
       {
-        "code": "CONDITIONAL", "name": "Conditional SSC", "kind": "conditional",
+        "code": "CONDITIONAL",
+        "name": "Conditional SSC",
+        "kind": "conditional",
         "body": "This is to certify that security documents relating to the {{facility_word}} sanctioned to {{customer_name}} vide sanction ref. {{sanction_ref}} dated {{sanction_date}} have been obtained except the following, which are to be obtained by the dates shown:\n{{pending_documents}}"
+      }
+    ],
+    "vault-locations": [
+      {
+        "code": "HO-VAULT",
+        "name": "Head Office vault",
+        "description": "Main strong room, Head Office"
       }
     ]
   },
   "codeValues": {
-    "SECTOR_TYPE": [ { "code": "PUBLIC", "name": "Public" }, { "code": "PRIVATE", "name": "Private" } ],
-    "SEGMENT": [ { "code": "CORPORATE", "name": "Corporate" }, { "code": "SME", "name": "SME" }, { "code": "RETAIL", "name": "Retail" } ],
-    "SME": [ { "code": "COTTAGE", "name": "Cottage" }, { "code": "MICRO", "name": "Micro" }, { "code": "SMALL", "name": "Small" }, { "code": "MEDIUM", "name": "Medium" } ]
+    "SECTOR_TYPE": [
+      {
+        "code": "PUBLIC",
+        "name": "Public"
+      },
+      {
+        "code": "PRIVATE",
+        "name": "Private"
+      }
+    ],
+    "SEGMENT": [
+      {
+        "code": "CORPORATE",
+        "name": "Corporate"
+      },
+      {
+        "code": "SME",
+        "name": "SME"
+      },
+      {
+        "code": "RETAIL",
+        "name": "Retail"
+      }
+    ]
+  },
+  "codeFiles": {
+    "SECTOR": "../reference/sbs-sector-code.csv",
+    "SME": "../reference/sbs-industrial-scale-id.csv",
+    "ID_TYPE": "../reference/sbs-id-type.csv",
+    "GENDER": "../reference/sbs-gender-code.csv",
+    "ECON_PURPOSE": "../reference/sbs-economic-purpose-code.csv",
+    "PRODUCT": "../reference/sbs-product-code.csv",
+    "LOAN_CLASS": "../reference/sbs-loan-classification-code.csv",
+    "BILLS": "../reference/sbs-bills-code.csv",
+    "NATURE_OF_LOAN": "../reference/sbs-nature-of-loan.csv",
+    "FINANCING_INDICATOR": "../reference/sbs-financing-indicator.csv",
+    "SECURITY_CODE": "../reference/sbs-security-code.csv"
   }
 }

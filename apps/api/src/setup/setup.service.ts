@@ -72,7 +72,7 @@ export class SetupService {
       }
       if (v === null || v === '') {
         if (f.required) throw new BadRequestException(`${f.label} is required`);
-        out[f.name] = null;
+        out[f.name] = f.default === undefined ? null : f.default;
         continue;
       }
       switch (f.type) {

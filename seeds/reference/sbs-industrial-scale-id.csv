@@ -1,0 +1,16 @@
+code,name,parent_code,notes
+10018,Informal/Non-Institutional/Marginal - Service,,Fixed assets: Less than 0.5 Million; Personnel: No more than 10 (including family members); Turnover: Not Applicable | SME code (5th edition): 51
+10017,Informal/Non-Institutional/Marginal - Trade and Commerce,,Fixed assets: Less than 0.5 Million; Personnel: No more than 10 (including family members); Turnover: Not Applicable | SME code (5th edition): 52
+10019,Informal/Non-Institutional/Marginal - Manufacturing,,Fixed assets: Less than 0.5 Million; Personnel: No more than 10 (including family members); Turnover: Not Applicable | SME code (5th edition): 53
+10016,Cottage - Manufacturing,,Fixed assets: From 0.5 Million to under 1 Million; Personnel: No more than 15 (including family members); Turnover: Not Applicable | SME code (5th edition): 43
+10013,Micro - Service,,Fixed assets: Less than 1 Million; Personnel: Maximum 15; Turnover: Not Applicable | SME code (5th edition): 31
+10014,Micro - Trade and Commerce,,Fixed assets: Maximum 1.5 Million; Personnel: Maximum 10; Turnover: Maximum 20 Million | SME code (5th edition): 32
+10015,Micro - Manufacturing,,Fixed assets: From 1 Million to under 7.5 Million; Personnel: No more than 25; Turnover: Not Applicable | SME code (5th edition): 33
+10002,Small - Service,,Fixed assets: From 1 Million to less than 20 Million; Personnel: From 16 to 50; Turnover: Not Applicable | SME code (5th edition): 11
+10001,Small - Trade and Commerce,,Fixed assets: From 1.5 Million to less than 20 Million; Personnel: From 11 to 30; Turnover: From 20 Million to maximum 200 Million | SME code (5th edition): 12
+10003,Small - Manufacturing,,Fixed assets: From 7.5 Million to under 150 Million; Personnel: From 26 to 120; Turnover: Not Applicable | SME code (5th edition): 13
+10005,Medium - Service,,Fixed assets: From 20 Million to 300 Million; Personnel: From 51 to 120.; Turnover: Not Applicable | SME code (5th edition): 21
+10004,Medium - Trade and Commerce,,Fixed assets: From 20 Million to under 150 Million; Personnel: From 31 to 100; Turnover: From 200 Million to maximum 500 Million | SME code (5th edition): 22
+10006,Medium - Manufacturing,,"Fixed assets: From 150 Million to 500 Million; Personnel: From 121 to 300; however, for RMG and labor-intensive industries, a maximum of 1000.; Turnover: Not Applicable | SME code (5th edition): 23"
+10011,Large,,"Non-CMSME. Service: fixed assets more than 300 Million, personnel more than 120, turnover not applicable; Trade and Commerce: 150 Million or more, more than 100, more than 500 Million; Manufacturing: more than 500 Million, more than 300 (for ready-made garment and labor-intensive industries, more than 1000), not applicable | SME code (5th edition): 91"
+10012,"Others - Household/Individual Customers (excluding non-institutional entrepreneurs), Educational Institutions (excluding vocational and training institutes), Financial Corporations, NPISH, Foreign Office, Government Directorates/Institutions, Autonomous Organizations etc.)",,Non-CMSME | SME code (5th edition): 99
